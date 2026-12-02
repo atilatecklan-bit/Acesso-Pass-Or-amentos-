@@ -48,6 +48,8 @@ body.imprimir { background: #e9e9ef; }
   display: flex; justify-content: space-between; font-weight: 700; font-size: 11.6pt;
   border-top: 1.6px solid #12121a; padding: 9pt 0 0; margin-top: 0;
 }
+.doc .linha-ajuste { display: flex; justify-content: space-between; font-size: 10.5pt; padding: 8pt 0 0; color: #12805c; font-weight: 600; }
+.doc .linha-ajuste + .total { border-top: 1px solid #e4e4ea; margin-top: 8pt; }
 .doc .invest {
   margin-top: 22pt; border-radius: 10pt; background: #14141c; color: #fff;
   padding: 16pt 18pt; display: flex; justify-content: space-between; align-items: center; gap: 16pt;

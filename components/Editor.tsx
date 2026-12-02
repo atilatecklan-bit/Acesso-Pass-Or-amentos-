@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { brl, subtotalSecao, totalProposta } from "@/lib/format";
+import { brl, rotuloAjuste, subtotalSecao, totalProposta, valorAjuste } from "@/lib/format";
 import EnviarProposta from "./EnviarProposta";
+import Negociacao from "./Negociacao";
+import BotaoWhatsApp from "./BotaoWhatsApp";
 import { STATUS, type DadosProposta, type Item, type ItemCatalogo, type Periodo, type Secao, type Status } from "@/lib/types";
 
 interface Props {
@@ -61,6 +63,7 @@ export default function Editor(p: Props) {
   const [nota, setNota] = useState("");
 
   const total = useMemo(() => totalProposta(d), [d]);
+  const [totalSalvo, setTotalSalvo] = useState(() => totalProposta(p.inicial));
 
   useEffect(() => {
     const h = (e: BeforeUnloadEvent) => {
@@ -93,12 +96,16 @@ export default function Editor(p: Props) {
       const r = await fetch(p.id ? `/api/propostas/${p.id}` : "/api/propostas", {
         method: p.id ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dados: d, nota }),
+        body: JSON.stringify({
+          dados: d,
+          nota: nota || (total !== totalSalvo ? `Valor ${brl(totalSalvo)} → ${brl(total)}${d.ajuste ? ` (${rotuloAjuste(d)})` : ""}` : ""),
+        }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.erro || "Não foi possível salvar.");
       setSujo(false);
       setNota("");
+      setTotalSalvo(total);
       if (!p.id) {
         window.location.href = abrirPdf ? `/imprimir/${j.id}` : `/propostas/${j.id}`;
         return;
@@ -162,6 +169,16 @@ export default function Editor(p: Props) {
     });
   }
 
+  const irParaTelefone = () => {
+    const el = document.getElementById("campo-telefone") as HTMLInputElement | null;
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => el?.focus(), 350);
+    setMsg({ t: "erro", m: "Cadastre o telefone (WhatsApp) do cliente e salve para enviar direto para ele." });
+  };
+  const whats = p.id ? (
+    <BotaoWhatsApp id={p.id} telefone={d.cliente.telefone} cliente={d.cliente.nome} contato={d.cliente.contato} evento={d.evento.nome} sujo={sujo} semTelefone={irParaTelefone} />
+  ) : null;
+
   return (
     <div className="editor">
       <div>
@@ -181,8 +198,8 @@ export default function Editor(p: Props) {
                 <input value={d.cliente.documento} onChange={(e) => alterar((x) => { x.cliente.documento = e.target.value; })} />
               </label>
               <div className="grade g2">
-                <label className="campo">Telefone
-                  <input value={d.cliente.telefone} onChange={(e) => alterar((x) => { x.cliente.telefone = e.target.value; })} />
+                <label className="campo">Telefone (WhatsApp)
+                  <input id="campo-telefone" type="tel" placeholder="(38) 99999-9999" value={d.cliente.telefone} onChange={(e) => alterar((x) => { x.cliente.telefone = e.target.value; })} />
                 </label>
                 <label className="campo">E-mail
                   <input value={d.cliente.email} onChange={(e) => alterar((x) => { x.cliente.email = e.target.value; })} />
@@ -374,7 +391,15 @@ export default function Editor(p: Props) {
             <div className="linha" key={i}><span>{s.titulo}</span><span>{brl(subtotalSecao(s))}</span></div>
           ))}
           {d.taxaSistemaEstimada > 0 && <div className="linha"><span>Taxa do sistema</span><span>{brl(d.taxaSistemaEstimada)}</span></div>}
+          {valorAjuste(d) !== 0 && (
+            <div className="linha" style={{ color: valorAjuste(d) < 0 ? "#7be0b6" : "#ffb47e" }}>
+              <span>{rotuloAjuste(d)}</span>
+              <span>{valorAjuste(d) < 0 ? "− " : "+ "}{brl(Math.abs(valorAjuste(d)))}</span>
+            </div>
+          )}
         </div>
+
+        {!p.modoModelo && <Negociacao d={d} alterar={alterar} />}
 
         <div className="cartao">
           {!p.modoModelo && p.id && (
@@ -398,6 +423,7 @@ export default function Editor(p: Props) {
                 {sujo || !p.id ? "Salvar e enviar / PDF" : "Enviar / PDF"}
               </button>
             )}
+            {whats}
             {p.id && (
               <>
                 <a className="btn" href={`/propostas/${p.id}/versoes`}>Histórico de versões (v{p.versao})</a>
@@ -413,13 +439,17 @@ export default function Editor(p: Props) {
       {!p.modoModelo && (
         <div className="barra-acao-m">
           <div>
-            <span className="rot">Total</span>
+            <span className="rot">Total{valorAjuste(d) !== 0 ? (valorAjuste(d) < 0 ? " c/ desconto" : " c/ acréscimo") : ""}</span>
             <strong>{brl(total)}</strong>
           </div>
+          <a className="btn pequeno" href="#negociacao">Negociar</a>
           {sujo || !p.id ? (
             <button className="btn primario" onClick={() => salvar(false)} disabled={salvando}>{salvando ? "Salvando…" : "Salvar"}</button>
           ) : (
-            <EnviarProposta id={p.id} cliente={d.cliente.nome} telefone={d.cliente.telefone} compacto />
+            <>
+              {whats}
+              <EnviarProposta id={p.id} cliente={d.cliente.nome} telefone={d.cliente.telefone} compacto />
+            </>
           )}
         </div>
       )}

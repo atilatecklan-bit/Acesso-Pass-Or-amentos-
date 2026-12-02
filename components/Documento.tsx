@@ -1,4 +1,4 @@
-import { brl, dataBR, preencher, subtotalSecao, totalProposta } from "@/lib/format";
+import { brl, dataBR, preencher, rotuloAjuste, subtotalSecao, totalProposta, valorAjuste } from "@/lib/format";
 import type { Configuracoes, DadosProposta } from "@/lib/types";
 
 const COLUNA: Record<string, string> = { DIAS: "Dias", MESES: "Meses", HORAS: "Horas", UN: "Un." };
@@ -7,6 +7,7 @@ const n = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 })
 export default function Documento({ d, numero, cfg }: { d: DadosProposta; numero?: string; cfg: Configuracoes }) {
   const t = d.textos;
   const total = totalProposta(d);
+  const aj = valorAjuste(d);
   const secoes = d.secoes.filter((s) => s.itens.length > 0);
   const lista = (itens: string[]) => (
     <ul className="bolas">{itens.map((x, i) => <li key={i}>{preencher(x, d)}</li>)}</ul>
@@ -118,6 +119,18 @@ export default function Documento({ d, numero, cfg }: { d: DadosProposta; numero
           <span>{brl(secoes.reduce((t2, s) => t2 + subtotalSecao(s), 0))}</span>
         </div>
       )}
+      {aj !== 0 && (
+        <>
+          <div className="linha-ajuste">
+            <span>{rotuloAjuste(d)}</span>
+            <span>{aj < 0 ? "− " : "+ "}{brl(Math.abs(aj))}</span>
+          </div>
+          <div className="total">
+            <span>Total {aj < 0 ? "com desconto" : "com acréscimo"}</span>
+            <span>{brl(total)}</span>
+          </div>
+        </>
+      )}
 
       <div className="invest">
         <div>
@@ -127,6 +140,7 @@ export default function Documento({ d, numero, cfg }: { d: DadosProposta; numero
         <div className="lado">
           {secoes.map((s, i) => <div key={i}>{s.titulo}: {brl(subtotalSecao(s))}</div>)}
           {d.taxaSistemaEstimada > 0 && <div>Taxa do sistema (estimada): {brl(d.taxaSistemaEstimada)}</div>}
+          {aj !== 0 && <div>{rotuloAjuste(d)}: {aj < 0 ? "− " : "+ "}{brl(Math.abs(aj))}</div>}
         </div>
       </div>
 

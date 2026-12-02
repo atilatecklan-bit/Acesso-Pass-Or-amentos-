@@ -25,6 +25,16 @@ export function validarDados(x: any): DadosProposta | string {
     })),
   }));
   d.taxaSistemaEstimada = Number(d.taxaSistemaEstimada) || 0;
+  const a: any = x.ajuste;
+  d.ajuste =
+    a && Number(a.valor) > 0
+      ? {
+          modo: a.modo === "acrescimo" ? "acrescimo" : "desconto",
+          tipo: a.tipo === "valor" ? "valor" : "percentual",
+          valor: Math.min(Number(a.valor), a.tipo === "valor" ? 1e9 : 100),
+          rotulo: String(a.rotulo ?? "").slice(0, 80),
+        }
+      : null;
   for (const k of ["incluso", "taxas", "meiosPagamento"] as const) if (!Array.isArray(d[k])) (d as any)[k] = m[k];
   if (JSON.stringify(d).length > 400_000) return "Orçamento grande demais.";
   return d;

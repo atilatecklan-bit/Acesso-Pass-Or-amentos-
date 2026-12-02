@@ -64,7 +64,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
                     <td className="mudo ocultar-m" style={{ whiteSpace: "nowrap" }}>{p.numero}</td>
                     <td>
                       <Link className="link" href={`/propostas/${p.id}`}>{p.cliente || "(sem cliente)"}</Link>
-                      <div className="mudo">{p.evento || "—"}<span className="so-m">Nº {p.numero}</span></div>
+                      <div className="mudo">{p.evento || "—"}<span className="so-m">Nº {p.numero} · <Link href={`/propostas/${p.id}`} style={{ color: "var(--laranja)", fontWeight: 600 }}>Editar</Link></span></div>
                     </td>
                     <td><span className={`selo ${p.status}`}>{rot(p.status)}</span></td>
                     <td className="num"><strong>{brl(p.total)}</strong></td>
@@ -72,7 +72,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
                       {dataHoraBR(p.atualizado_em)}
                       <div>{p.editor ?? ""} · v{p.versao}</div>
                     </td>
-                    <td className="ocultar-m"><AcoesLinha id={p.id} /></td>
+                    <td className="ocultar-m"><AcoesLinha id={p.id} telefone={p.telefone} cliente={p.cliente} contato={p.contato} evento={p.evento} /></td>
                   </tr>
                 ))}
               </tbody>

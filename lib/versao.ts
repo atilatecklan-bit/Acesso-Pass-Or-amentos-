@@ -4,6 +4,18 @@
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
   {
+    versao: "1.4.0",
+    data: "2026-12-02",
+    itens: [
+      "Negociação: desconto ou acréscimo em % ou R$, com botões rápidos (−10%, −5%, +5%, +10%)",
+      "“Fechar em”: digite o valor que o cliente aceita e o sistema calcula o ajuste",
+      "Opção de embutir o ajuste nos preços dos itens (o PDF mostra só os preços novos)",
+      "O histórico de versões anota sozinho a mudança de valor (de R$ X para R$ Y)",
+      "Botão Editar direto na lista de orçamentos",
+      "Botão WhatsApp: envia a proposta direto para o número do cliente cadastrado no orçamento",
+    ],
+  },
+  {
     versao: "1.3.0",
     data: "2026-11-24",
     itens: [

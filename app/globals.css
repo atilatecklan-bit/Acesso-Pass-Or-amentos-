@@ -284,3 +284,34 @@ h2 .contador { margin-left: 8px; vertical-align: middle; }
   .aviso-atualizacao { bottom: calc(70px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); justify-content: space-between; }
 }
 fieldset { min-width: 0; }
+
+/* ---------- v1.4: negociação ---------- */
+.negociacao h2 { margin-bottom: 10px; }
+.neg-linha { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; }
+.neg-linha.menos, small.menos { color: var(--verde); }
+.neg-linha.mais, small.mais { color: var(--laranja-escuro); }
+.neg-rapidos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.neg-rapidos .btn { padding: 7px 4px; }
+.neg-rapidos .menos { color: var(--verde); }
+.neg-rapidos .mais { color: var(--laranja-escuro); }
+.neg-ajuste { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 62px; gap: 6px; }
+.neg-ajuste select { font-size: 13px; padding-right: 4px; }
+.neg-linha span:last-child { white-space: nowrap; }
+.neg-ajuste select, .neg-ajuste input, .neg-alvo input { padding: 7px 8px; }
+.neg-alvo { display: flex; gap: 6px; }
+.neg-final { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--linha); display: flex; flex-direction: column; }
+.neg-final span { font-size: 12px; color: var(--suave); }
+.neg-final strong { font-size: 22px; color: var(--tinta); }
+.neg-final small { font-size: 12px; }
+#negociacao { scroll-margin-top: 70px; }
+@media (max-width: 900px) { .barra-acao-m .btn.pequeno { margin-left: auto; } }
+
+.btn.whats { background: #1faa53; border-color: #1faa53; color: #fff; }
+.btn.whats:hover { background: #178a43; }
+table.lista tbody tr { cursor: default; }
+@media (max-width: 900px) {
+  .barra-acao-m { gap: 8px; }
+  .barra-acao-m .btn { padding: 8px 10px; }
+  .barra-acao-m .btn.whats .rot-btn { display: none; }
+  .barra-acao-m .btn.whats { padding: 8px 12px; }
+}

@@ -36,6 +36,13 @@ export interface Textos {
   condicoes: string[];
 }
 
+export interface Ajuste {
+  modo: "desconto" | "acrescimo";
+  tipo: "percentual" | "valor";
+  valor: number;
+  rotulo: string;
+}
+
 export interface DadosProposta {
   cliente: { nome: string; contato: string; documento: string; telefone: string; email: string };
   evento: { nome: string; tipo: string; local: string; datas: string; diasOperacao: string };
@@ -49,6 +56,8 @@ export interface DadosProposta {
   secoes: Secao[];
   rotuloTotal: string;
   taxaSistemaEstimada: number;
+  /** Desconto ou acréscimo de negociação sobre o total */
+  ajuste?: Ajuste | null;
   observacoes: string;
   textos: Textos;
 }

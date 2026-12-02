@@ -16,6 +16,8 @@ export interface PropostaLinha {
   criado_em: string;
   autor: string | null;
   editor: string | null;
+  telefone?: string;
+  contato?: string;
 }
 
 export interface Proposta extends PropostaLinha {
@@ -38,7 +40,8 @@ export async function salvarConfig(c: Configuracoes) {
 }
 
 const CAMPOS = `p.id, p.numero, p.cliente, p.evento, p.status, p.total::float AS total, p.versao,
-  p.atualizado_em, p.criado_em, ua.nome AS autor, ue.nome AS editor`;
+  p.atualizado_em, p.criado_em, ua.nome AS autor, ue.nome AS editor,
+  p.dados->'cliente'->>'telefone' AS telefone, p.dados->'cliente'->>'contato' AS contato`;
 
 export async function listarPropostas(filtro: { busca?: string; status?: string }) {
   const cond: string[] = [];
