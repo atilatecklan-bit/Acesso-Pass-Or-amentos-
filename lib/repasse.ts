@@ -21,6 +21,8 @@ export const FREQUENCIAS: Record<Frequencia, string> = {
   apos_evento: "único, após o evento",
 };
 
+const PLURAL: Record<Frequencia, string> = { mensal: "mensais", quinzenal: "quinzenais", semanal: "semanais", apos_evento: "" };
+
 export const REGRA_PADRAO: Record<ModoRepasse, RegraRepasse> = {
   produtor_ticketeira: {
     modo: "produtor_ticketeira",
@@ -103,7 +105,7 @@ export function destaques(d: DadosProposta, r: RegraRepasse): { titulo: string; 
   const freq =
     r.frequencia === "apos_evento"
       ? "Repasse único, após o encerramento do evento."
-      : `Depois do primeiro, os repasses são ${FREQUENCIAS[r.frequencia]}s${r.frequencia === "mensal" ? ", sempre no mesmo dia do mês" : ""}.`;
+      : `Depois do primeiro, os repasses são ${PLURAL[r.frequencia]}${r.frequencia === "mensal" ? ", sempre no mesmo dia do mês" : ""}.`;
   const parcela = r.parcelasOrcamento > 0 ? total / r.parcelasOrcamento : 0;
   const out: { titulo: string; texto: string }[] = [];
 
