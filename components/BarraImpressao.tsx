@@ -11,6 +11,8 @@ interface Props {
   telefone?: string;
   /** id da proposta: habilita o envio por link (só para quem está logado) */
   id?: number;
+  /** "repasse" = documento das regras de repasse */
+  tipo?: "proposta" | "repasse";
 }
 
 export default function BarraImpressao(p: Props) {
@@ -29,7 +31,8 @@ export default function BarraImpressao(p: Props) {
     (async () => {
       try {
         if (!el) throw new Error();
-        const f = await gerarPdf(el, nomePdf(p.numero, p.cliente));
+        const nome = p.tipo === "repasse" ? nomePdf(p.numero, p.cliente).replace(/^Proposta/, "Regras de repasse") : nomePdf(p.numero, p.cliente);
+        const f = await gerarPdf(el, nome);
         if (!ativo) return;
         arquivo.current = f;
         setPodeCompartilhar(!!navigator.canShare?.({ files: [f] }));
@@ -48,7 +51,11 @@ export default function BarraImpressao(p: Props) {
     const f = arquivo.current;
     if (!f) return;
     try {
-      await navigator.share({ files: [f], title: p.titulo, text: `Segue a proposta da Acesso Pass para ${p.cliente}.` });
+      await navigator.share({
+        files: [f],
+        title: p.titulo,
+        text: p.tipo === "repasse" ? `Seguem as regras de repasse do evento (${p.cliente}).` : `Segue a proposta da Acesso Pass para ${p.cliente}.`,
+      });
     } catch (e: any) {
       if (e?.name !== "AbortError") baixar(f);
     }
@@ -59,8 +66,9 @@ export default function BarraImpressao(p: Props) {
     const r = await fetch(`/api/propostas/${p.id}/link`, { method: "POST" });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || "Não foi possível criar o link.");
-    setLink(j.url);
-    return j.url as string;
+    const url = p.tipo === "repasse" ? `${j.url}/repasse` : j.url;
+    setLink(url);
+    return url as string;
   }
 
   async function whatsLink() {
@@ -68,7 +76,10 @@ export default function BarraImpressao(p: Props) {
     const janela = window.open("", "_blank");
     try {
       const url = await obterLink();
-      const texto = `Olá! Segue a proposta da Acesso Pass para ${p.cliente}: ${url}`;
+      const texto =
+        p.tipo === "repasse"
+          ? `Olá! Seguem as regras de repasse do evento, combinadas com a Acesso Pass: ${url}\n\nPor favor, confira as datas e os valores em destaque.`
+          : `Olá! Segue a proposta da Acesso Pass para ${p.cliente}: ${url}`;
       const fone = foneWhats(p.telefone);
       const destino = `https://wa.me/${fone}?text=${encodeURIComponent(texto)}`;
       if (janela) janela.location.href = destino;
@@ -101,7 +112,7 @@ export default function BarraImpressao(p: Props) {
       <button className={`btn ${podeCompartilhar ? "" : "primario"}`} onClick={() => arquivo.current && baixar(arquivo.current)} disabled={!pronto}>
         {pronto ? "Baixar PDF" : estado === "erro" ? "PDF indisponível" : "Preparando PDF…"}
       </button>
-      {p.id && <button className="btn" onClick={whatsLink}>Enviar link no WhatsApp</button>}
+      {p.id && <button className="btn whats" onClick={whatsLink}>{p.telefone ? "Enviar no WhatsApp do cliente" : "Enviar link no WhatsApp"}</button>}
       {p.id && <button className="btn pequeno" onClick={copiarLink}>Copiar link</button>}
       <button className="btn pequeno" onClick={() => window.print()}>Imprimir</button>
       {(msg || p.versao) && <span className="dica">{msg || `Versão ${p.versao}`}</span>}

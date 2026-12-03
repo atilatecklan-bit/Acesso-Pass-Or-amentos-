@@ -1,5 +1,6 @@
 import { brl, dataBR, preencher, rotuloAjuste, subtotalSecao, totalProposta, valorAjuste } from "@/lib/format";
 import type { Configuracoes, DadosProposta } from "@/lib/types";
+import { MODOS, destaques } from "@/lib/repasse";
 
 const COLUNA: Record<string, string> = { DIAS: "Dias", MESES: "Meses", HORAS: "Horas", UN: "Un." };
 const n = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
@@ -153,7 +154,16 @@ export default function Documento({ d, numero, cfg }: { d: DadosProposta; numero
           {lista(t.comoDinheiroEntraItens)}
         </section>
       )}
-      {(t.repasseItens.length > 0 || t.repasseNota) && (
+      {d.repasse && (
+        <section className="bloco repasse-resumo">
+          <div className="rot">Regra de repasse — {MODOS[d.repasse.modo].curto}</div>
+          {destaques(d, d.repasse).map((x) => (
+            <p key={x.titulo}><strong>{x.titulo}:</strong> {x.texto}</p>
+          ))}
+          <p className="nota">Detalhes e cronograma no documento “Regras de repasse”, enviado junto com esta proposta.</p>
+        </section>
+      )}
+      {!d.repasse && (t.repasseItens.length > 0 || t.repasseNota) && (
         <section className="bloco">
           <div className="rot">Repasse das taxas à {cfg.empresa.nome}</div>
           {lista(t.repasseItens)}
@@ -173,6 +183,7 @@ export default function Documento({ d, numero, cfg }: { d: DadosProposta; numero
         <section className="bloco"><div className="rot">Observações</div><p style={{ whiteSpace: "pre-line", margin: 0 }}>{preencher(d.observacoes, d)}</p></section>
       )}
 
+      <div className="fim">
       <div className="assinatura">
         <div className="traco">{d.cliente.nome || "Contratante"}</div>
         De acordo — data ___/___/______
@@ -182,6 +193,7 @@ export default function Documento({ d, numero, cfg }: { d: DadosProposta; numero
         <span>{cfg.empresa.rodape}</span>
         <span>{cfg.empresa.site}</span>
       </footer>
+      </div>
     </article>
   );
 }

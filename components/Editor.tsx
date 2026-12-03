@@ -4,6 +4,9 @@ import { brl, rotuloAjuste, subtotalSecao, totalProposta, valorAjuste } from "@/
 import EnviarProposta from "./EnviarProposta";
 import Negociacao from "./Negociacao";
 import BotaoWhatsApp from "./BotaoWhatsApp";
+import RegraRepasseForm from "./RegraRepasseForm";
+import { REGRA_PADRAO } from "@/lib/repasse";
+import type { ModoRepasse, RegraRepasse } from "@/lib/types";
 import { STATUS, type DadosProposta, type Item, type ItemCatalogo, type Periodo, type Secao, type Status } from "@/lib/types";
 
 interface Props {
@@ -14,6 +17,8 @@ interface Props {
   inicial: DadosProposta;
   catalogo: ItemCatalogo[];
   admin: boolean;
+  /** regras padrão de repasse (Configurações) */
+  repassePadrao?: Record<ModoRepasse, RegraRepasse>;
   /** quando o editor é usado só para o modelo padrão (Configurações) */
   modoModelo?: boolean;
   onSalvarModelo?: (d: DadosProposta) => Promise<void>;
@@ -312,6 +317,32 @@ export default function Editor(p: Props) {
           ))}
           <button className="btn pequeno" onClick={() => alterar((x) => { x.taxas.push({ rotulo: "", valor: "" }); })}>+ Taxa</button>
         </div>
+
+        {!p.modoModelo && (
+          <div className="cartao" id="repasse">
+            <h2>Regra de repasse <small>sai em destaque na proposta e num PDF só dela</small></h2>
+            {d.repasse ? (
+              <>
+                <RegraRepasseForm
+                  regra={d.repasse}
+                  dados={d}
+                  onChange={(r) => alterar((x) => { x.repasse = r; })}
+                  onModo={(m) => alterar((x) => { x.repasse = { ...structuredClone((p.repassePadrao ?? REGRA_PADRAO)[m]), inicioVendas: x.repasse?.inicioVendas ?? "" }; })}
+                />
+                <div className="acoes" style={{ marginTop: 12 }}>
+                  {p.id && !sujo && <a className="btn primario" href={`/imprimir/${p.id}/repasse`}>PDF das regras de repasse</a>}
+                  {p.id && sujo && <span className="ajuda">Salve para gerar o PDF das regras de repasse.</span>}
+                  <button className="btn fantasma perigo" onClick={() => { if (confirm("Tirar a regra de repasse deste orçamento?")) alterar((x) => { x.repasse = null; }); }}>Tirar regra</button>
+                </div>
+              </>
+            ) : (
+              <div className="acoes">
+                <button className="btn" onClick={() => alterar((x) => { x.repasse = structuredClone((p.repassePadrao ?? REGRA_PADRAO).produtor_ticketeira); })}>+ Produtor repassa para a Acesso Pass</button>
+                <button className="btn" onClick={() => alterar((x) => { x.repasse = structuredClone((p.repassePadrao ?? REGRA_PADRAO).ticketeira_produtor); })}>+ Acesso Pass repassa para o produtor</button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="cartao">
           <details className="dobra">

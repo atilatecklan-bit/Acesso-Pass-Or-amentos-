@@ -43,6 +43,29 @@ export interface Ajuste {
   rotulo: string;
 }
 
+export type ModoRepasse = "ticketeira_produtor" | "produtor_ticketeira";
+export type Frequencia = "mensal" | "quinzenal" | "semanal" | "apos_evento";
+
+export interface RegraRepasse {
+  modo: ModoRepasse;
+  /** AAAA-MM-DD; vazio = ainda sem data (o PDF mostra prazos relativos) */
+  inicioVendas: string;
+  /** dias após o início das vendas para o 1º repasse */
+  primeiroRepasseDias: number;
+  frequencia: Frequencia;
+  /** em quantas parcelas o valor do orçamento é pago/abatido (0 = não entra no repasse) */
+  parcelasOrcamento: number;
+  /** taxas apuradas nos relatórios de venda entram no repasse */
+  incluirTaxasVendas: boolean;
+  /** prazo para pagar após receber o relatório (produtor → ticketeira) ou para contestar (ticketeira → produtor) */
+  prazoDias: number;
+  formaPagamento: string;
+  multaAtraso: number;
+  jurosMes: number;
+  /** linhas extras de condições */
+  observacoes: string[];
+}
+
 export interface DadosProposta {
   cliente: { nome: string; contato: string; documento: string; telefone: string; email: string };
   evento: { nome: string; tipo: string; local: string; datas: string; diasOperacao: string };
@@ -58,6 +81,8 @@ export interface DadosProposta {
   taxaSistemaEstimada: number;
   /** Desconto ou acréscimo de negociação sobre o total */
   ajuste?: Ajuste | null;
+  /** Regra de repasse do evento (opcional) */
+  repasse?: RegraRepasse | null;
   observacoes: string;
   textos: Textos;
 }
@@ -74,6 +99,8 @@ export interface Configuracoes {
   validadeDias: number;
   modelo: DadosProposta;
   catalogo: ItemCatalogo[];
+  /** Regra padrão de cada modo de repasse */
+  repassePadrao: Record<ModoRepasse, RegraRepasse>;
   logo?: string; // data URL opcional
 }
 

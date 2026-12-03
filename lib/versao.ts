@@ -4,6 +4,17 @@
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
   {
+    versao: "1.5.0",
+    data: "2026-12-03",
+    itens: [
+      "Regra de repasse no orçamento: Produtor → Acesso Pass ou Acesso Pass → Produtor",
+      "Regras padrão de cada modo editáveis em Configurações",
+      "Cronograma de repasses automático (1º repasse X dias após o início das vendas, parcelas do orçamento + taxas do relatório)",
+      "PDF “Regras de repasse” com as regras em destaque, para enviar ao produtor pelo WhatsApp",
+      "Resumo da regra de repasse em destaque dentro da proposta",
+    ],
+  },
+  {
     versao: "1.4.0",
     data: "2026-12-02",
     itens: [

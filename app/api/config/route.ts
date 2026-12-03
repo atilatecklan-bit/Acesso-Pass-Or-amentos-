@@ -2,6 +2,7 @@ import { usuarioApi } from "@/lib/auth";
 import { lerConfig, salvarConfig } from "@/lib/repo";
 import { corpo, erro, naoAutorizado, ok } from "@/lib/http";
 import { validarDados } from "@/lib/validar";
+import { normalizarRegra } from "@/lib/repasse";
 import type { Configuracoes } from "@/lib/types";
 
 export async function GET() {
@@ -29,6 +30,10 @@ export async function PUT(req: Request) {
         }))
       : atual.catalogo,
     logo: c.logo || undefined,
+    repassePadrao: {
+      produtor_ticketeira: normalizarRegra({ ...(c.repassePadrao?.produtor_ticketeira ?? atual.repassePadrao.produtor_ticketeira), modo: "produtor_ticketeira" })!,
+      ticketeira_produtor: normalizarRegra({ ...(c.repassePadrao?.ticketeira_produtor ?? atual.repassePadrao.ticketeira_produtor), modo: "ticketeira_produtor" })!,
+    },
   };
   await salvarConfig(novo);
   return ok();

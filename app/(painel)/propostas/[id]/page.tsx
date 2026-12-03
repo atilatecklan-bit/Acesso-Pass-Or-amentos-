@@ -31,6 +31,7 @@ export default async function EditarProposta({ params }: { params: Promise<{ id:
         status={p.status}
         inicial={p.dados}
         catalogo={cfg.catalogo}
+        repassePadrao={cfg.repassePadrao}
         admin={u.papel === "admin"}
       />
     </>

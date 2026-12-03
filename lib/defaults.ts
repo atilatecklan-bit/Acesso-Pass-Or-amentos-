@@ -1,5 +1,6 @@
 import type { Configuracoes, DadosProposta } from "./types";
 import { hojeISO, somarDias } from "./format";
+import { REGRA_PADRAO } from "./repasse";
 
 /** Modelo padrão, tirado da proposta que o gerador antigo produzia. */
 export const MODELO_PADRAO: DadosProposta = {
@@ -80,6 +81,7 @@ export const MODELO_PADRAO: DadosProposta = {
 };
 
 export const CONFIG_PADRAO: Configuracoes = {
+  repassePadrao: structuredClone(REGRA_PADRAO),
   empresa: { nome: "Acesso Pass", site: "acessopass.com.br", rodape: "ACESSO PASS · Ingressos e controle de acesso" },
   validadeDias: 15,
   modelo: MODELO_PADRAO,

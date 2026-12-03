@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 import Editor from "./Editor";
+import RegraRepasseForm from "./RegraRepasseForm";
+import { MODOS } from "@/lib/repasse";
+import type { ModoRepasse } from "@/lib/types";
 import { brl } from "@/lib/format";
 import type { Configuracoes, DadosProposta, Periodo } from "@/lib/types";
 
@@ -123,8 +126,25 @@ export default function ConfigForm({ inicial, admin }: { inicial: Configuracoes;
           </div>
         </div>
 
+        <div className="cartao">
+          <h2>Regras de repasse padrão <small>cada orçamento começa com a regra do modo escolhido</small></h2>
+          {(Object.keys(MODOS) as ModoRepasse[]).map((m) => (
+            <details className="dobra" key={m} style={{ marginBottom: 12 }}>
+              <summary>{MODOS[m].titulo}</summary>
+              <div>
+                <RegraRepasseForm
+                  regra={cfg.repassePadrao[m]}
+                  semData
+                  onChange={(r) => mudar((c) => { c.repassePadrao[m] = { ...r, modo: m }; })}
+                  onModo={() => {}}
+                />
+              </div>
+            </details>
+          ))}
+        </div>
+
         <div className="acoes" style={{ margin: "16px 0 26px" }}>
-          <button className="btn primario" onClick={salvarGeral}>Salvar empresa e catálogo</button>
+          <button className="btn primario" onClick={salvarGeral}>Salvar empresa, catálogo e repasses</button>
         </div>
 
         <h2 style={{ margin: "8px 0 4px" }}>Modelo padrão do orçamento</h2>

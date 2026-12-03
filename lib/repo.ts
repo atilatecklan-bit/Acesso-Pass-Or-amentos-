@@ -28,7 +28,12 @@ export async function lerConfig(): Promise<Configuracoes> {
   const r = await q1<{ valor: unknown }>(`SELECT valor FROM config WHERE chave = 'geral'`);
   if (!r) return structuredClone(CONFIG_PADRAO);
   const c = json<Configuracoes>(r.valor);
-  return { ...structuredClone(CONFIG_PADRAO), ...c, empresa: { ...CONFIG_PADRAO.empresa, ...c.empresa } };
+  return {
+    ...structuredClone(CONFIG_PADRAO),
+    ...c,
+    empresa: { ...CONFIG_PADRAO.empresa, ...c.empresa },
+    repassePadrao: { ...structuredClone(CONFIG_PADRAO.repassePadrao), ...(c.repassePadrao ?? {}) },
+  };
 }
 
 export async function salvarConfig(c: Configuracoes) {

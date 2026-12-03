@@ -1,4 +1,5 @@
 import { MODELO_PADRAO } from "./defaults";
+import { normalizarRegra } from "./repasse";
 import type { DadosProposta } from "./types";
 
 /** Garante que o JSON recebido tem a forma esperada (completa campos faltando com o modelo). */
@@ -36,6 +37,7 @@ export function validarDados(x: any): DadosProposta | string {
         }
       : null;
   for (const k of ["incluso", "taxas", "meiosPagamento"] as const) if (!Array.isArray(d[k])) (d as any)[k] = m[k];
+  d.repasse = normalizarRegra(x.repasse);
   if (JSON.stringify(d).length > 400_000) return "Orçamento grande demais.";
   return d;
 }

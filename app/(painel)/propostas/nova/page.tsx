@@ -16,7 +16,8 @@ export default async function Nova() {
           <p>Começa com o modelo padrão das Configurações. Ajuste o que precisar e salve.</p>
         </div>
       </div>
-      <Editor inicial={novaProposta(cfg)} catalogo={cfg.catalogo} admin={u.papel === "admin"} />
+      <Editor inicial={novaProposta(cfg)} catalogo={cfg.catalogo}
+        repassePadrao={cfg.repassePadrao} admin={u.papel === "admin"} />
     </>
   );
 }
