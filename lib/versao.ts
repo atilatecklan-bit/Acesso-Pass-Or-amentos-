@@ -4,6 +4,18 @@
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
   {
+    versao: "2.0.0",
+    data: "2026-12-06",
+    itens: [
+      "Eventos: todos os eventos da Acesso Pass num lugar só, ligados ao orçamento",
+      "Checklist de equipamentos por evento (catálogo com regras por catraca, saída e retorno, cópia do ano anterior)",
+      "PDF do checklist para a equipe e PDF dos equipamentos usados para o produtor",
+      "Financeiro: vendas do site e da bilheteria, % de taxa por evento (festa parceira = 0%), orçamento previsto x recebido, despesas e lucro",
+      "Divisão do lucro entre os sócios",
+      "Links e programas: sistemas, PDV, leitor de QR e arquivos para baixar, com histórico de versões e download protegido por senha",
+    ],
+  },
+  {
     versao: "1.5.0",
     data: "2026-12-03",
     itens: [

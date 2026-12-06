@@ -73,6 +73,58 @@ const SCHEMA = [
   `ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS pendente BOOLEAN NOT NULL DEFAULT FALSE`,
   `ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto TEXT`,
   `ALTER TABLE propostas ADD COLUMN IF NOT EXISTS token_publico TEXT UNIQUE`,
+  `CREATE TABLE IF NOT EXISTS eventos (
+    id SERIAL PRIMARY KEY,
+    nome TEXT NOT NULL,
+    data TEXT NOT NULL DEFAULT '',
+    local TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'planejado',
+    proposta_id INTEGER REFERENCES propostas(id) ON DELETE SET NULL,
+    site_id TEXT,
+    dados JSONB NOT NULL DEFAULT '{}'::jsonb,
+    criado_por INTEGER REFERENCES usuarios(id),
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS lancamentos (
+    id SERIAL PRIMARY KEY,
+    evento_id INTEGER REFERENCES eventos(id) ON DELETE CASCADE,
+    tipo TEXT NOT NULL,
+    categoria TEXT NOT NULL DEFAULT '',
+    descricao TEXT NOT NULL DEFAULT '',
+    valor NUMERIC(14,2) NOT NULL DEFAULT 0,
+    data TEXT NOT NULL DEFAULT '',
+    socio TEXT NOT NULL DEFAULT '',
+    pago BOOLEAN NOT NULL DEFAULT TRUE,
+    criado_por INTEGER REFERENCES usuarios(id),
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS links (
+    id SERIAL PRIMARY KEY,
+    titulo TEXT NOT NULL,
+    categoria TEXT NOT NULL DEFAULT 'Sistemas',
+    url TEXT NOT NULL DEFAULT '',
+    descricao TEXT NOT NULL DEFAULT '',
+    protegido BOOLEAN NOT NULL DEFAULT FALSE,
+    senha_hash TEXT,
+    ordem INTEGER NOT NULL DEFAULT 0,
+    criado_por INTEGER REFERENCES usuarios(id),
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE TABLE IF NOT EXISTS link_versoes (
+    id SERIAL PRIMARY KEY,
+    link_id INTEGER NOT NULL REFERENCES links(id) ON DELETE CASCADE,
+    versao TEXT NOT NULL DEFAULT '',
+    notas TEXT NOT NULL DEFAULT '',
+    blob_url TEXT,
+    url_externa TEXT,
+    nome_arquivo TEXT,
+    tamanho BIGINT,
+    downloads INTEGER NOT NULL DEFAULT 0,
+    criado_por INTEGER REFERENCES usuarios(id),
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
 ];
 
 async function runner() {

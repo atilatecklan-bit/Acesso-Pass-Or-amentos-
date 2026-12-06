@@ -98,6 +98,16 @@ body.imprimir { background: #e9e9ef; }
 .doc .repasse-resumo .rot { margin-top: 8pt; }
 .doc .repasse-resumo p { margin: 0 0 4pt; }
 
+/* checklist */
+.doc .cat-doc td { background: #f4f4f7; font-weight: 600; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; color: #4a4a55; padding: 5pt 6pt; }
+.doc.checklist-doc td { padding: 6pt 6pt; }
+.doc.checklist-doc th { padding: 0 6pt 6pt; }
+.doc .caixa { display: inline-block; width: 11pt; height: 11pt; border: 1.2px solid #12121a; border-radius: 2pt; position: relative; }
+.doc .caixa.x::after { content: "✓"; position: absolute; left: 1pt; top: -3pt; font-size: 11pt; font-weight: 700; }
+.doc .det-obs { font-size: 8.6pt; color: #4a4a55; }
+.doc .assinaturas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16pt; margin-top: 40pt; font-size: 8.5pt; color: #4a4a55; }
+.doc .assinaturas .traco { border-top: 1px solid #12121a; margin-bottom: 4pt; }
+
 @media print {
   body.imprimir { background: #fff; }
   .barra-impressao { display: none; }

@@ -15,6 +15,13 @@ export default async function Configuracoes() {
           <p>Dados da empresa, catálogo de preços e o modelo que todo orçamento novo usa.</p>
         </div>
       </div>
+      {u.papel === "admin" && (
+        <div className="cartao acoes" style={{ marginBottom: 16 }}>
+          <a className="btn" href="/usuarios">Usuários e pedidos de acesso</a>
+          <a className="btn" href="/equipamentos">Catálogo de equipamentos</a>
+          <a className="btn" href="/financeiro">Financeiro e sócios</a>
+        </div>
+      )}
       <ConfigForm inicial={cfg} admin={u.papel === "admin"} />
     </>
   );
