@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { brl, rotuloAjuste, subtotalSecao, totalProposta, valorAjuste } from "@/lib/format";
 import EnviarProposta from "./EnviarProposta";
 import Negociacao from "./Negociacao";
@@ -70,9 +70,11 @@ export default function Editor(p: Props) {
   const total = useMemo(() => totalProposta(d), [d]);
   const [totalSalvo, setTotalSalvo] = useState(() => totalProposta(p.inicial));
 
+  // Saída intencional (depois de salvar, duplicar, excluir): não pergunta "Sair do site?".
+  const liberado = useRef(false);
   useEffect(() => {
     const h = (e: BeforeUnloadEvent) => {
-      if (sujo) e.preventDefault();
+      if (sujo && !liberado.current) e.preventDefault();
     };
     window.addEventListener("beforeunload", h);
     return () => window.removeEventListener("beforeunload", h);
@@ -111,6 +113,7 @@ export default function Editor(p: Props) {
       setSujo(false);
       setNota("");
       setTotalSalvo(total);
+      liberado.current = true;
       if (!p.id) {
         window.location.href = abrirPdf ? `/imprimir/${j.id}` : `/propostas/${j.id}`;
         return;
@@ -140,14 +143,14 @@ export default function Editor(p: Props) {
     if (sujo && !confirm("Há alterações não salvas. Duplicar a última versão salva mesmo assim?")) return;
     const r = await fetch(`/api/propostas/${p.id}/duplicar`, { method: "POST" });
     const j = await r.json().catch(() => ({}));
-    if (r.ok) window.location.href = `/propostas/${j.id}`;
+    if (r.ok) { liberado.current = true; window.location.href = `/propostas/${j.id}`; }
     else setMsg({ t: "erro", m: j.erro || "Não foi possível duplicar." });
   }
 
   async function excluir() {
     if (!confirm("Excluir este orçamento e todas as versões? Isso não pode ser desfeito.")) return;
     const r = await fetch(`/api/propostas/${p.id}`, { method: "DELETE" });
-    if (r.ok) window.location.href = "/";
+    if (r.ok) { liberado.current = true; window.location.href = "/"; }
     else setMsg({ t: "erro", m: "Não foi possível excluir." });
   }
 
