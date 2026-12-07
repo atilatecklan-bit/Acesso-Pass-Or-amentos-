@@ -3,8 +3,9 @@ import { useState } from "react";
 import { brl } from "@/lib/format";
 import { STATUS_EVENTO } from "@/lib/eventos";
 
-export default function NovoEvento({ propostas }: { propostas: { id: number; numero: string; cliente: string; evento: string; total: number }[] }) {
-  const [f, setF] = useState({ nome: "", data: "", local: "", status: "planejado", proposta_id: "" });
+export default function NovoEvento({ propostas, propostaInicial }: { propostas: { id: number; numero: string; cliente: string; evento: string; total: number }[]; propostaInicial?: number }) {
+  const ini = propostas.find((x) => x.id === propostaInicial);
+  const [f, setF] = useState({ nome: ini?.evento ?? "", data: "", local: "", status: "planejado", proposta_id: ini ? String(ini.id) : "" });
   const [erro, setErro] = useState("");
   async function criar(e: React.FormEvent) {
     e.preventDefault();

@@ -14,6 +14,8 @@ interface Props {
   numero?: string;
   versao?: number;
   status?: Status;
+  aprovacao?: { em: string | null; por: string | null; versao: number | null; total: number | null } | null;
+  eventoId?: number | null;
   inicial: DadosProposta;
   catalogo: ItemCatalogo[];
   admin: boolean;
@@ -128,9 +130,28 @@ export default function Editor(p: Props) {
     }
   }
 
-  async function trocarStatus(s: Status) {
-    setStatus(s);
+  async function aprovar() {
     if (!p.id) return;
+    if (sujo) { setMsg({ t: "erro", m: "Salve as alterações antes de aprovar — a aprovação vale para a versão salva." }); return; }
+    if (!confirm(`Marcar como ORÇAMENTO APROVADO?\n\n${d.cliente.nome || "Cliente"} · ${brl(totalSalvo)} (versão ${p.versao})`)) return;
+    await trocarStatus("aprovada");
+    liberado.current = true;
+    window.location.reload();
+  }
+  async function desfazerAprovacao() {
+    if (!confirm("Desfazer a aprovação? O orçamento volta para “Enviada”.")) return;
+    await trocarStatus("enviada");
+    liberado.current = true;
+    window.location.reload();
+  }
+
+  async function trocarStatus(s: Status) {
+    if (!p.id) { setStatus(s); return; }
+    if (s === "aprovada" && status !== "aprovada" && sujo) {
+      setMsg({ t: "erro", m: "Salve as alterações antes de aprovar — a aprovação vale para a versão salva." });
+      return;
+    }
+    setStatus(s);
     const r = await fetch(`/api/propostas/${p.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -434,6 +455,32 @@ export default function Editor(p: Props) {
         </div>
 
         {!p.modoModelo && <Negociacao d={d} alterar={alterar} />}
+
+        {!p.modoModelo && p.id && (status === "aprovada" ? (
+          <div className="cartao aprovado-box">
+            <div className="aprovado-tit">✓ Orçamento aprovado</div>
+            <div className="mudo">
+              {p.aprovacao?.em ? `em ${new Date(p.aprovacao.em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })}` : ""}
+              {p.aprovacao?.por ? ` por ${p.aprovacao.por}` : ""}
+              {p.aprovacao?.versao ? ` · versão ${p.aprovacao.versao}` : ""}
+            </div>
+            {p.aprovacao?.total != null && <div className="aprovado-val">{brl(p.aprovacao.total)}</div>}
+            {p.aprovacao?.total != null && Math.abs(p.aprovacao.total - total) > 0.009 && (
+              <p className="ajuda" style={{ color: "var(--vermelho)" }}>O valor atual ({brl(total)}) é diferente do aprovado.</p>
+            )}
+            <div className="acoes" style={{ marginTop: 10 }}>
+              {p.eventoId
+                ? <a className="btn primario pequeno" href={`/eventos/${p.eventoId}`}>Abrir evento</a>
+                : <a className="btn primario pequeno" href={`/eventos/novo?proposta=${p.id}`}>Criar evento deste orçamento</a>}
+              <button className="btn pequeno" onClick={desfazerAprovacao}>Desfazer aprovação</button>
+            </div>
+          </div>
+        ) : (
+          <div className="cartao">
+            <button className="btn aprovar" onClick={aprovar}>✓ Aprovar orçamento</button>
+            <p className="ajuda" style={{ marginTop: 8 }}>Use quando o cliente aceitar. Fica registrado quem aprovou, quando e o valor da versão.</p>
+          </div>
+        ))}
 
         <div className="cartao">
           {!p.modoModelo && p.id && (

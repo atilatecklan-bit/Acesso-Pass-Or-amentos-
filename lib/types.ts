@@ -109,7 +109,7 @@ export type Status = "rascunho" | "enviada" | "aprovada" | "recusada" | "cancela
 export const STATUS: { valor: Status; rotulo: string }[] = [
   { valor: "rascunho", rotulo: "Rascunho" },
   { valor: "enviada", rotulo: "Enviada" },
-  { valor: "aprovada", rotulo: "Aprovada" },
+  { valor: "aprovada", rotulo: "Orçamento aprovado" },
   { valor: "recusada", rotulo: "Recusada" },
   { valor: "cancelada", rotulo: "Cancelada" },
 ];

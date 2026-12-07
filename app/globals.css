@@ -399,3 +399,10 @@ table.lista tfoot td { border-top: 2px solid var(--tinta); padding-top: 12px; }
   .abas-m a span { font-size: 10px; }
   .progresso-ck { grid-template-columns: 1fr; }
 }
+
+/* aprovação do orçamento */
+.btn.aprovar { width: 100%; background: var(--verde); border-color: var(--verde); color: #fff; font-weight: 700; padding: 12px; }
+.btn.aprovar:hover { filter: brightness(1.05); }
+.aprovado-box { border: 2px solid var(--verde); background: #f2fbf7; }
+.aprovado-tit { font-size: 18px; font-weight: 800; color: var(--verde); }
+.aprovado-val { font-size: 22px; font-weight: 800; margin-top: 6px; color: var(--tinta); }

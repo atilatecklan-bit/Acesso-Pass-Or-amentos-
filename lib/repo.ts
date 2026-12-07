@@ -18,6 +18,11 @@ export interface PropostaLinha {
   editor: string | null;
   telefone?: string;
   contato?: string;
+  aprovado_em?: string | null;
+  aprovador?: string | null;
+  aprovado_versao?: number | null;
+  aprovado_total?: number | null;
+  evento_id?: number | null;
 }
 
 export interface Proposta extends PropostaLinha {
@@ -46,7 +51,9 @@ export async function salvarConfig(c: Configuracoes) {
 
 const CAMPOS = `p.id, p.numero, p.cliente, p.evento, p.status, p.total::float AS total, p.versao,
   p.atualizado_em, p.criado_em, ua.nome AS autor, ue.nome AS editor,
-  p.dados->'cliente'->>'telefone' AS telefone, p.dados->'cliente'->>'contato' AS contato`;
+  p.dados->'cliente'->>'telefone' AS telefone, p.dados->'cliente'->>'contato' AS contato,
+  p.aprovado_em, (SELECT nome FROM usuarios WHERE id = p.aprovado_por) AS aprovador, p.aprovado_versao, p.aprovado_total::float AS aprovado_total,
+  (SELECT MIN(id) FROM eventos WHERE proposta_id = p.id) AS evento_id`;
 
 export async function listarPropostas(filtro: { busca?: string; status?: string }) {
   const cond: string[] = [];
@@ -122,7 +129,17 @@ export async function salvarProposta(id: number, dados: DadosProposta, uid: numb
 }
 
 export async function mudarStatus(id: number, status: Status, uid: number) {
-  await q(`UPDATE propostas SET status = $1, atualizado_por = $2, atualizado_em = NOW() WHERE id = $3`, [status, uid, id]);
+  // Aprovação registra quem, quando, a versão e o valor aprovados; sair de "aprovada" limpa o registro.
+  await q(
+    `UPDATE propostas SET
+       aprovado_em     = CASE WHEN $1 = 'aprovada' THEN (CASE WHEN status = 'aprovada' THEN aprovado_em ELSE NOW() END) ELSE NULL END,
+       aprovado_por    = CASE WHEN $1 = 'aprovada' THEN (CASE WHEN status = 'aprovada' THEN aprovado_por ELSE $2 END) ELSE NULL END,
+       aprovado_versao = CASE WHEN $1 = 'aprovada' THEN (CASE WHEN status = 'aprovada' THEN aprovado_versao ELSE versao END) ELSE NULL END,
+       aprovado_total  = CASE WHEN $1 = 'aprovada' THEN (CASE WHEN status = 'aprovada' THEN aprovado_total ELSE total END) ELSE NULL END,
+       status = $1, atualizado_por = $2, atualizado_em = NOW()
+     WHERE id = $3`,
+    [status, uid, id],
+  );
 }
 
 export async function excluirProposta(id: number) {

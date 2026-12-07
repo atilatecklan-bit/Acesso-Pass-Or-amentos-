@@ -3,6 +3,7 @@
  * com o número da versão e o que mudou. É isso que aparece para a equipe.
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
+  { versao: "2.1.0", data: "2026-12-07", itens: ["Botão “Aprovar orçamento”: marca como Orçamento aprovado e registra quem aprovou, quando, a versão e o valor", "Do orçamento aprovado dá para criar o evento já ligado a ele"] },
   { versao: "2.0.1", data: "2026-12-07", itens: ["Salvar o orçamento não mostra mais o aviso “Sair do site?”"] },
   {
     versao: "2.0.0",
