@@ -16,6 +16,7 @@ interface Props {
   status?: Status;
   aprovacao?: { em: string | null; por: string | null; versao: number | null; total: number | null } | null;
   eventoId?: number | null;
+  contratoId?: number | null;
   inicial: DadosProposta;
   catalogo: ItemCatalogo[];
   admin: boolean;
@@ -137,6 +138,13 @@ export default function Editor(p: Props) {
     await trocarStatus("aprovada");
     liberado.current = true;
     window.location.reload();
+  }
+  async function gerarContrato() {
+    const r = await fetch("/api/contratos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proposta_id: p.id }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setMsg({ t: "erro", m: j.erro || "Não foi possível gerar o contrato." });
+    liberado.current = true;
+    window.location.href = `/contratos/${j.id}`;
   }
   async function desfazerAprovacao() {
     if (!confirm("Desfazer a aprovação? O orçamento volta para “Enviada”.")) return;
@@ -469,9 +477,12 @@ export default function Editor(p: Props) {
               <p className="ajuda" style={{ color: "var(--vermelho)" }}>O valor atual ({brl(total)}) é diferente do aprovado.</p>
             )}
             <div className="acoes" style={{ marginTop: 10 }}>
+              {p.contratoId
+                ? <a className="btn primario pequeno" href={`/contratos/${p.contratoId}`}>Abrir contrato</a>
+                : <button className="btn primario pequeno" onClick={gerarContrato}>Gerar contrato</button>}
               {p.eventoId
-                ? <a className="btn primario pequeno" href={`/eventos/${p.eventoId}`}>Abrir evento</a>
-                : <a className="btn primario pequeno" href={`/eventos/novo?proposta=${p.id}`}>Criar evento deste orçamento</a>}
+                ? <a className="btn pequeno" href={`/eventos/${p.eventoId}`}>Abrir evento</a>
+                : <a className="btn pequeno" href={`/eventos/novo?proposta=${p.id}`}>Criar evento</a>}
               <button className="btn pequeno" onClick={desfazerAprovacao}>Desfazer aprovação</button>
             </div>
           </div>

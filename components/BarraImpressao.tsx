@@ -13,6 +13,9 @@ interface Props {
   id?: number;
   /** "repasse" = documento das regras de repasse */
   tipo?: "proposta" | "repasse";
+  /** nome do PDF e texto ao compartilhar (contratos) */
+  nomeArquivo?: string;
+  textoEnvio?: string;
 }
 
 export default function BarraImpressao(p: Props) {
@@ -31,7 +34,7 @@ export default function BarraImpressao(p: Props) {
     (async () => {
       try {
         if (!el) throw new Error();
-        const nome = p.tipo === "repasse" ? nomePdf(p.numero, p.cliente).replace(/^Proposta/, "Regras de repasse") : nomePdf(p.numero, p.cliente);
+        const nome = p.nomeArquivo ? p.nomeArquivo : p.tipo === "repasse" ? nomePdf(p.numero, p.cliente).replace(/^Proposta/, "Regras de repasse") : nomePdf(p.numero, p.cliente);
         const f = await gerarPdf(el, nome);
         if (!ativo) return;
         arquivo.current = f;
@@ -54,7 +57,7 @@ export default function BarraImpressao(p: Props) {
       await navigator.share({
         files: [f],
         title: p.titulo,
-        text: p.tipo === "repasse" ? `Seguem as regras de repasse do evento (${p.cliente}).` : `Segue a proposta da Acesso Pass para ${p.cliente}.`,
+        text: p.textoEnvio ? p.textoEnvio : p.tipo === "repasse" ? `Seguem as regras de repasse do evento (${p.cliente}).` : `Segue a proposta da Acesso Pass para ${p.cliente}.`,
       });
     } catch (e: any) {
       if (e?.name !== "AbortError") baixar(f);

@@ -23,6 +23,7 @@ export interface PropostaLinha {
   aprovado_versao?: number | null;
   aprovado_total?: number | null;
   evento_id?: number | null;
+  contrato_id?: number | null;
 }
 
 export interface Proposta extends PropostaLinha {
@@ -53,7 +54,8 @@ const CAMPOS = `p.id, p.numero, p.cliente, p.evento, p.status, p.total::float AS
   p.atualizado_em, p.criado_em, ua.nome AS autor, ue.nome AS editor,
   p.dados->'cliente'->>'telefone' AS telefone, p.dados->'cliente'->>'contato' AS contato,
   p.aprovado_em, (SELECT nome FROM usuarios WHERE id = p.aprovado_por) AS aprovador, p.aprovado_versao, p.aprovado_total::float AS aprovado_total,
-  (SELECT MIN(id) FROM eventos WHERE proposta_id = p.id) AS evento_id`;
+  (SELECT MIN(id) FROM eventos WHERE proposta_id = p.id) AS evento_id,
+  (SELECT MAX(id) FROM contratos WHERE proposta_id = p.id AND status <> 'cancelado') AS contrato_id`;
 
 export async function listarPropostas(filtro: { busca?: string; status?: string }) {
   const cond: string[] = [];

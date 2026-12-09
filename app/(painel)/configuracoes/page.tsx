@@ -15,6 +15,10 @@ export default async function Configuracoes() {
           <p>Dados da empresa, catálogo de preços e o modelo que todo orçamento novo usa.</p>
         </div>
       </div>
+      <div className="cartao acoes" style={{ marginBottom: 16 }}>
+        <a className="btn" href="/links">Links e programas</a>
+        {u.papel === "admin" && <a className="btn" href="/contratos/modelo">Modelo do contrato</a>}
+      </div>
       {u.papel === "admin" && (
         <div className="cartao acoes" style={{ marginBottom: 16 }}>
           <a className="btn" href="/usuarios">Usuários e pedidos de acesso</a>

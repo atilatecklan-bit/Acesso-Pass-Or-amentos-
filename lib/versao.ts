@@ -3,6 +3,17 @@
  * com o número da versão e o que mudou. É isso que aparece para a equipe.
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
+  {
+    versao: "2.2.0",
+    data: "2026-12-09",
+    itens: [
+      "Nova aba Contratos: o contrato é gerado a partir do orçamento (cliente, evento, valor aprovado, taxas, repasse e itens no Anexo I)",
+      "Cláusulas editáveis em cada contrato e um modelo padrão com os dados da Acesso Pass",
+      "Envio do link pelo WhatsApp e assinatura online: o contratante lê no celular, informa nome e CPF/CNPJ e assina com o dedo",
+      "Registro de assinaturas no PDF: data e hora, IP, dispositivo e código de integridade (hash) do conteúdo",
+      "Histórico de cada contrato: gerado, enviado, aberto pelo link, assinado, reaberto, cancelado",
+    ],
+  },
   { versao: "2.1.0", data: "2026-12-07", itens: ["Botão “Aprovar orçamento”: marca como Orçamento aprovado e registra quem aprovou, quando, a versão e o valor", "Do orçamento aprovado dá para criar o evento já ligado a ele"] },
   { versao: "2.0.1", data: "2026-12-07", itens: ["Salvar o orçamento não mostra mais o aviso “Sair do site?”"] },
   {

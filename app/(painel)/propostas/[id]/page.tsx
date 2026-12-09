@@ -31,6 +31,7 @@ export default async function EditarProposta({ params }: { params: Promise<{ id:
         status={p.status}
         aprovacao={p.status === "aprovada" ? { em: p.aprovado_em ? String(p.aprovado_em) : null, por: p.aprovador ?? null, versao: p.aprovado_versao ?? null, total: p.aprovado_total ?? null } : null}
         eventoId={p.evento_id ?? null}
+        contratoId={p.contrato_id ?? null}
         inicial={p.dados}
         catalogo={cfg.catalogo}
         repassePadrao={cfg.repassePadrao}
