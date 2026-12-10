@@ -1,0 +1,245 @@
+/* Conta de repasse por evento: extrato, saldo, reservas e pedidos do produtor. Código compartilhado (sem servidor). */
+
+export type Natureza = "credito" | "debito";
+export interface TipoMov { rotulo: string; natureza: Natureza; ajuda: string }
+
+export const TIPOS_MOV: Record<string, TipoMov> = {
+  vendas: { rotulo: "Vendas online", natureza: "credito", ajuda: "Valor dos ingressos vendidos no site (sem a taxa de conveniência)" },
+  vendas_pdv: { rotulo: "Vendas no PDV recebidas pela Acesso Pass", natureza: "credito", ajuda: "Cartão/Pix da bilheteria que caiu na conta da Acesso Pass" },
+  pagamento_produtor: { rotulo: "Pagamento do produtor à Acesso Pass", natureza: "credito", ajuda: "Quando o produtor deve e paga a Acesso Pass" },
+  ajuste_credito: { rotulo: "Ajuste a favor do produtor", natureza: "credito", ajuda: "Correção ou crédito combinado" },
+  orcamento: { rotulo: "Desconto do orçamento", natureza: "debito", ajuda: "Parte do valor do orçamento/serviços retida pela Acesso Pass" },
+  taxa: { rotulo: "Taxa da Acesso Pass", natureza: "debito", ajuda: "% sobre vendas combinada no orçamento (ex.: PDV)" },
+  reembolso: { rotulo: "Reembolso a comprador", natureza: "debito", ajuda: "Cancelamentos devolvidos ao comprador" },
+  chargeback: { rotulo: "Chargeback (contestação de cartão)", natureza: "debito", ajuda: "Compra contestada no cartão" },
+  repasse: { rotulo: "Repasse ao produtor", natureza: "debito", ajuda: "Gerado ao marcar um pedido como pago" },
+  terceiro: { rotulo: "Pagamento a terceiro", natureza: "debito", ajuda: "Banda, fornecedor, colaborador ou conta paga a pedido do produtor" },
+  ajuste_debito: { rotulo: "Ajuste contra o produtor", natureza: "debito", ajuda: "Correção ou débito combinado" },
+};
+
+export interface Movimento {
+  id: number;
+  data: string; // AAAA-MM-DD
+  tipo: string;
+  descricao: string;
+  valor: number; // sempre positivo; o tipo diz se é crédito ou débito
+  solicitacao_id: number | null;
+  estorno_de: number | null;
+  autor?: string | null;
+  criado_em: string;
+}
+
+export const natureza = (m: { tipo: string }): Natureza => TIPOS_MOV[m.tipo]?.natureza ?? "debito";
+export const sinal = (m: { tipo: string; valor: number }) => (natureza(m) === "credito" ? 1 : -1) * Number(m.valor);
+
+/* ---------- pedidos ---------- */
+
+export type TipoPedido = "saque" | "terceiro";
+export const CATEGORIAS_TERCEIRO = ["Banda / artista", "Fornecedor", "Colaborador / equipe", "Conta / boleto", "Imposto / taxa", "Aluguel / estrutura", "Outro"];
+export type StatusPedido = "pendente" | "aprovado" | "pago" | "recusado" | "cancelado";
+export const STATUS_PEDIDO: Record<StatusPedido, string> = {
+  pendente: "Em análise",
+  aprovado: "Aprovado · aguardando pagamento",
+  pago: "Pago",
+  recusado: "Recusado",
+  cancelado: "Cancelado",
+};
+export const SELO_PEDIDO: Record<StatusPedido, string> = { pendente: "enviada", aprovado: "rascunho", pago: "aprovada", recusado: "cancelada", cancelado: "cancelada" };
+
+export type TipoPix = "cpf" | "cnpj" | "email" | "telefone" | "aleatoria";
+export const TIPOS_PIX: Record<TipoPix, string> = { cpf: "CPF", cnpj: "CNPJ", email: "E-mail", telefone: "Telefone", aleatoria: "Chave aleatória" };
+
+export interface ChavePix { id: string; tipo: TipoPix; chave: string; titular: string; documento: string; banco: string }
+
+export interface Beneficiario {
+  nome: string;
+  documento: string;
+  forma: "pix" | "boleto";
+  pixTipo: TipoPix;
+  pix: string;
+  banco: string;
+  boleto: string;
+}
+
+export interface Anexo { nome: string; url: string; tamanho: number }
+
+export interface Pedido {
+  id: number;
+  conta_id: number;
+  numero: number;
+  tipo: TipoPedido;
+  categoria: string;
+  beneficiario: Beneficiario;
+  valor: number;
+  data_desejada: string;
+  descricao: string;
+  anexos: Anexo[];
+  status: StatusPedido;
+  motivo: string;
+  pago: { data: string; valor: number; idTransacao: string; comprovante: Anexo | null } | null;
+  alerta: string; // avisos automáticos (titular diferente, acima do disponível…)
+  origem: "produtor" | "painel";
+  criado_em: string;
+  decidido_em: string | null;
+  decisor: string | null;
+}
+
+/* ---------- regras ---------- */
+
+export interface Regras {
+  /** % das vendas retido para reembolsos e chargebacks */
+  reservaPct: number;
+  /** dias após a data do evento para liberar a reserva */
+  reservaDias: number;
+  /** valor mínimo de cada pedido */
+  minimo: number;
+  /** prazo de pagamento após aprovação (dias úteis) */
+  prazoDias: number;
+  /** reservar o valor do orçamento ainda não descontado */
+  reterOrcamento: boolean;
+  valorOrcamento: number;
+  /** o produtor pode pedir pagamento a terceiros (banda, fornecedor…) */
+  permitirTerceiros: boolean;
+  /** saque só para chaves Pix cadastradas (mesma titularidade do produtor) */
+  somenteChavesCadastradas: boolean;
+  /** chave Pix da Acesso Pass para quando o produtor deve */
+  pixAcessoPass: string;
+  /** WhatsApp da equipe financeira (o produtor avisa por ali) */
+  whatsappEquipe: string;
+  observacoes: string;
+}
+
+export const REGRAS_PADRAO: Regras = {
+  reservaPct: 10,
+  reservaDias: 7,
+  minimo: 50,
+  prazoDias: 1,
+  reterOrcamento: true,
+  valorOrcamento: 0,
+  permitirTerceiros: true,
+  somenteChavesCadastradas: true,
+  pixAcessoPass: "",
+  whatsappEquipe: "",
+  observacoes: "",
+};
+
+export function normalizarRegras(r: any): Regras {
+  const b = { ...REGRAS_PADRAO, ...(r && typeof r === "object" ? r : {}) };
+  const n = (v: any, min: number, max: number, d: number) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : d);
+  return {
+    reservaPct: n(b.reservaPct, 0, 100, 10),
+    reservaDias: Math.round(n(b.reservaDias, 0, 365, 7)),
+    minimo: n(b.minimo, 0, 1e7, 0),
+    prazoDias: Math.round(n(b.prazoDias, 0, 60, 1)),
+    reterOrcamento: !!b.reterOrcamento,
+    valorOrcamento: n(b.valorOrcamento, 0, 1e10, 0),
+    permitirTerceiros: !!b.permitirTerceiros,
+    somenteChavesCadastradas: !!b.somenteChavesCadastradas,
+    pixAcessoPass: String(b.pixAcessoPass ?? "").slice(0, 200),
+    whatsappEquipe: String(b.whatsappEquipe ?? "").slice(0, 30),
+    observacoes: String(b.observacoes ?? "").slice(0, 3000),
+  };
+}
+
+export interface Produtor { nome: string; documento: string; whatsapp: string; email: string; responsavel: string }
+export const PRODUTOR_VAZIO: Produtor = { nome: "", documento: "", whatsapp: "", email: "", responsavel: "" };
+
+/* ---------- cálculo do saldo ---------- */
+
+export interface Resumo {
+  vendas: number; // vendas brutas (online + PDV recebido)
+  creditos: number;
+  debitos: number;
+  descontos: number; // orçamento + taxas + reembolsos + chargebacks + ajustes contra
+  orcamentoDescontado: number;
+  repassado: number; // repasses + terceiros pagos
+  saldo: number; // créditos − débitos
+  reservaOrcamento: number;
+  reservaSeguranca: number;
+  reservaLiberaEm: string | null;
+  emAnalise: number; // pedidos pendentes/aprovados ainda não pagos
+  disponivel: number;
+  produtorDeve: number; // quando o saldo não cobre o que é da Acesso Pass
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+export function somarDias(iso: string, dias: number) {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+export function calcular(movs: Movimento[], pedidos: Pick<Pedido, "status" | "valor">[], regras: Regras, dataEvento: string | null, hoje = new Date().toISOString().slice(0, 10)): Resumo {
+  let creditos = 0, debitos = 0, vendas = 0, orc = 0, repassado = 0;
+  for (const m of movs) {
+    const v = Number(m.valor);
+    if (natureza(m) === "credito") creditos += v;
+    else debitos += v;
+    if (m.tipo === "vendas" || m.tipo === "vendas_pdv") vendas += v;
+    if (m.tipo === "orcamento") orc += v;
+    if (m.tipo === "repasse" || m.tipo === "terceiro") repassado += v;
+  }
+  const saldo = creditos - debitos;
+  const reservaOrcamento = regras.reterOrcamento ? Math.max(0, regras.valorOrcamento - orc) : 0;
+  const liberaEm = dataEvento ? somarDias(dataEvento, regras.reservaDias) : null;
+  const reservaAtiva = !liberaEm || hoje < liberaEm;
+  const reservaSeguranca = reservaAtiva ? (vendas * regras.reservaPct) / 100 : 0;
+  const emAnalise = pedidos.filter((p) => p.status === "pendente" || p.status === "aprovado").reduce((t, p) => t + Number(p.valor), 0);
+  const livre = saldo - reservaOrcamento - reservaSeguranca - emAnalise;
+  const encerrado = !!dataEvento && hoje >= (liberaEm ?? dataEvento);
+  return {
+    vendas: r2(vendas),
+    creditos: r2(creditos),
+    debitos: r2(debitos),
+    descontos: r2(debitos - repassado),
+    orcamentoDescontado: r2(orc),
+    repassado: r2(repassado),
+    saldo: r2(saldo),
+    reservaOrcamento: r2(reservaOrcamento),
+    reservaSeguranca: r2(reservaSeguranca),
+    reservaLiberaEm: reservaAtiva && regras.reservaPct > 0 ? liberaEm : null,
+    emAnalise: r2(emAnalise),
+    disponivel: r2(Math.max(0, livre)),
+    produtorDeve: r2(saldo < 0 ? -saldo + (encerrado ? reservaOrcamento : 0) : encerrado ? Math.max(0, reservaOrcamento - saldo) : 0),
+  };
+}
+
+/** Extrato com saldo acumulado, do mais antigo para o mais novo. */
+export function extrato(movs: Movimento[]) {
+  const ord = [...movs].sort((a, b) => (a.data === b.data ? a.id - b.id : a.data < b.data ? -1 : 1));
+  let s = 0;
+  return ord.map((m) => ({ ...m, saldo: r2((s += sinal(m))) }));
+}
+
+/** Texto das regras mostrado ao produtor. */
+export function textoRegras(r: Regras, dataEvento: string | null, brl: (v: number) => string): string[] {
+  const t: string[] = [];
+  if (r.reterOrcamento && r.valorOrcamento > 0)
+    t.push(`O valor dos serviços combinados no orçamento (${brl(r.valorOrcamento)}) fica reservado do saldo e é descontado pela Acesso Pass conforme o acordo.`);
+  if (r.reservaPct > 0)
+    t.push(`${r.reservaPct}% das vendas ficam em reserva de segurança para reembolsos e contestações de cartão, liberada ${r.reservaDias} dia(s) após o evento${dataEvento ? ` (${dataEvento.split("-").reverse().join("/")} + ${r.reservaDias})` : ""}.`);
+  if (r.minimo > 0) t.push(`Valor mínimo por pedido: ${brl(r.minimo)}.`);
+  t.push(`Pedidos aprovados são pagos via Pix em até ${r.prazoDias} dia(s) útil(eis).`);
+  if (r.somenteChavesCadastradas) t.push("Repasses ao produtor só vão para chaves Pix cadastradas no nome do produtor (mesmo CPF/CNPJ).");
+  if (r.permitirTerceiros) t.push("Você pode pedir pagamento direto a terceiros do evento (banda, fornecedor, colaborador, contas), anexando nota, boleto ou recibo.");
+  t.push("Reembolsos e contestações de cartão que acontecerem depois são descontados do saldo; se o saldo não cobrir, o valor é cobrado do produtor.");
+  return t;
+}
+
+/* ---------- validações ---------- */
+
+export function pixValido(tipo: TipoPix, v: string): boolean {
+  const s = v.trim();
+  const dig = s.replace(/\D/g, "");
+  switch (tipo) {
+    case "cpf": return dig.length === 11;
+    case "cnpj": return dig.length === 14;
+    case "email": return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
+    case "telefone": return dig.length >= 10 && dig.length <= 13;
+    case "aleatoria": return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+  }
+}
+
+export const soDigitos = (v: string) => v.replace(/\D/g, "");
+export const boletoValido = (v: string) => [44, 47, 48].includes(soDigitos(v).length);

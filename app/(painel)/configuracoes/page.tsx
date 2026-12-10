@@ -24,6 +24,7 @@ export default async function Configuracoes() {
           <a className="btn" href="/usuarios">Usuários e pedidos de acesso</a>
           <a className="btn" href="/equipamentos">Catálogo de equipamentos</a>
           <a className="btn" href="/financeiro">Financeiro e sócios</a>
+          <a className="btn" href="/repasses">Repasses aos produtores</a>
         </div>
       )}
       <ConfigForm inicial={cfg} admin={u.papel === "admin"} />

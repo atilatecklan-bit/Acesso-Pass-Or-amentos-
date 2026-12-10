@@ -11,7 +11,7 @@ export const COOKIE = "ap_sessao";
 const DURACAO_DIAS = 7;
 
 let segredoCache: Uint8Array | undefined;
-async function segredo(): Promise<Uint8Array> {
+export async function segredo(): Promise<Uint8Array> {
   if (segredoCache) return segredoCache;
   let s = process.env.SESSION_SECRET;
   if (!s) {

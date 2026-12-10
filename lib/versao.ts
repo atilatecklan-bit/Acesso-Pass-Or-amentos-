@@ -4,6 +4,18 @@
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
   {
+    versao: "2.3.0",
+    data: "2026-12-10",
+    itens: [
+      "Nova aba Repasses: conta corrente de cada evento com extrato, saldo e quanto está disponível",
+      "Reservas automáticas: orçamento ainda não descontado e reserva de segurança (% das vendas) para reembolsos e chargebacks, liberada X dias após o evento",
+      "Link do produtor com PIN: ele vê saldo, regras e extrato e faz pedidos de repasse ou de pagamento a terceiros (banda, fornecedor, colaborador, boleto), com anexos",
+      "Fila de pedidos no painel: aprovar, recusar, marcar como pago com comprovante e avisar o produtor pelo WhatsApp",
+      "Quando o produtor deve à Acesso Pass, o link mostra o valor e o Pix para pagamento",
+      "Nada se apaga: lançamentos errados são estornados e tudo fica no histórico com data, hora e IP",
+    ],
+  },
+  {
     versao: "2.2.0",
     data: "2026-12-09",
     itens: [
