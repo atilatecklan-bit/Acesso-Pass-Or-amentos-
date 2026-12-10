@@ -5,12 +5,14 @@ import { exigirUsuario } from "@/lib/auth";
 import { q } from "@/lib/db";
 import { brl, dataBR } from "@/lib/format";
 import { listarContas, pedidosPendentesGerais } from "@/lib/repo-repasses";
+import { atualizarDoEvento } from "@/lib/sincronizar-repasse";
 
 export const metadata = { title: "Repasses" };
 export const dynamic = "force-dynamic";
 
 export default async function Repasses() {
   await exigirUsuario(true);
+  for (const c of await q<{ id: number; evento_id: number | null; ativo: boolean }>(`SELECT id, evento_id, ativo FROM repasse_contas WHERE ativo AND evento_id IS NOT NULL`)) await atualizarDoEvento(c);
   const [contas, fila, livres] = await Promise.all([
     listarContas(),
     pedidosPendentesGerais(),

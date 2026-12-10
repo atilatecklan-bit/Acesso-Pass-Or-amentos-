@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { atualizarDoEvento } from "@/lib/sincronizar-repasse";
 import { notFound } from "next/navigation";
 import ContaRepasse from "@/components/repasse/ContaRepasse";
 import { exigirUsuario } from "@/lib/auth";
@@ -12,6 +13,7 @@ export default async function VerConta({ params, searchParams }: { params: Promi
   const id = Number((await params).id);
   const c = Number.isInteger(id) ? await lerConta(id) : undefined;
   if (!c) notFound();
+  await atualizarDoEvento(c);
   const [{ resumo, movimentos, pedidos }, historico] = await Promise.all([resumoConta(c), listarHistorico(id)]);
   let vendasPainel: number | null = null;
   if (c.evento_id) {

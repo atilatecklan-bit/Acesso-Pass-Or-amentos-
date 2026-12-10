@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { atualizarDoEvento } from "@/lib/sincronizar-repasse";
 import AcessoPin from "@/components/repasse/AcessoPin";
 import NovoPedidoProdutor from "@/components/repasse/NovoPedidoProdutor";
 import ResumoRepasse from "@/components/repasse/Resumo";
@@ -20,6 +21,7 @@ export default async function RepasseProdutor({ params }: { params: Promise<{ to
     return <div className="rp-publico"><div className="cartao rp-pin"><img src="/logo.png" alt="Acesso Pass" /><h1>Repasses</h1><p>Este link ainda não foi liberado pela Acesso Pass.</p></div></div>;
   if (!(await acessoLiberado(c.id))) return <div className="rp-publico"><AcessoPin token={token} titulo={c.titulo} /></div>;
 
+  await atualizarDoEvento(c);
   const { resumo, movimentos, pedidos } = await resumoConta(c);
   const bloqueado = !c.ativo ? "Esta conta foi encerrada. Para qualquer pedido, fale com a Acesso Pass." : resumo.produtorDeve > 0 ? "Não há saldo para novos pedidos." : "";
   return (

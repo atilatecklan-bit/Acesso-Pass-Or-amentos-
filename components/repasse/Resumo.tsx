@@ -16,7 +16,7 @@ export default function ResumoRepasse({ r, compacto }: { r: Resumo; compacto?: b
           <>
             <span>Disponível para pedir agora</span>
             <strong>{brl(r.disponivel)}</strong>
-            {r.reservaLiberaEm && <small>+ {brl(r.reservaSeguranca)} da reserva liberados em {dataBR(r.reservaLiberaEm)}</small>}
+            {r.reservaLiberaEm && r.reservaSeguranca > 0.009 && <small>+ {brl(r.reservaSeguranca)} da reserva liberados em {dataBR(r.reservaLiberaEm)}</small>}
           </>
         )}
       </div>

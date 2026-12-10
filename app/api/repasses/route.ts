@@ -4,6 +4,7 @@ import { q1, json } from "@/lib/db";
 import { corpo, erro, naoAutorizado, ok } from "@/lib/http";
 import { REGRAS_PADRAO, PRODUTOR_VAZIO } from "@/lib/repasses";
 import { registrarRep } from "@/lib/repo-repasses";
+import { sincronizarConta } from "@/lib/sincronizar-repasse";
 import { docValido, formatarDoc } from "@/lib/contratos";
 
 /** Abre a conta de repasse de um evento, já com produtor e orçamento puxados do orçamento ligado. */
@@ -45,5 +46,6 @@ export async function POST(req: Request) {
     [eventoId, titulo, data, JSON.stringify(produtor), JSON.stringify(regras), randomBytes(24).toString("base64url"), u.id],
   );
   await registrarRep(r!.id, "Conta de repasse aberta", titulo, { uid: u.id });
+  if (eventoId) await sincronizarConta(r!.id, eventoId, u.id);
   return ok({ id: r!.id });
 }

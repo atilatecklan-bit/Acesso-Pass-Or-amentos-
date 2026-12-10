@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { atualizarDoEvento } from "@/lib/sincronizar-repasse";
 import BarraImpressao from "@/components/BarraImpressao";
 import ExtratoDoc from "@/components/repasse/ExtratoDoc";
 import { exigirUsuario } from "@/lib/auth";
@@ -13,6 +14,7 @@ export default async function ImprimirRepasse({ params }: { params: Promise<{ id
   const id = Number((await params).id);
   const c = Number.isInteger(id) ? await lerConta(id) : undefined;
   if (!c) notFound();
+  await atualizarDoEvento(c);
   const [{ resumo, movimentos, pedidos }, cfg] = await Promise.all([resumoConta(c), lerConfig()]);
   const nome = `Extrato de repasses - ${c.titulo}`.replace(/[\\/:*?"<>|]/g, "");
   return (

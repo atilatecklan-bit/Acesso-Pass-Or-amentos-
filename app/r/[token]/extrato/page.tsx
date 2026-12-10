@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { atualizarDoEvento } from "@/lib/sincronizar-repasse";
 import BarraImpressao from "@/components/BarraImpressao";
 import ExtratoDoc from "@/components/repasse/ExtratoDoc";
 import { lerConfig } from "@/lib/repo";
@@ -12,6 +13,7 @@ export default async function ExtratoProdutor({ params }: { params: Promise<{ to
   const c = await contaPorToken(token);
   if (!c) notFound();
   if (!(await acessoLiberado(c.id))) redirect(`/r/${token}`);
+  await atualizarDoEvento(c);
   const [{ resumo, movimentos, pedidos }, cfg] = await Promise.all([resumoConta(c), lerConfig()]);
   const nome = `Extrato de repasses - ${c.titulo}`.replace(/[\\/:*?"<>|]/g, "");
   return (
