@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NovaConta from "@/components/repasse/NovaConta";
+import AtivarNotificacoes from "@/components/AtivarNotificacoes";
 import Pedidos from "@/components/repasse/Pedidos";
 import { exigirUsuario } from "@/lib/auth";
 import { q } from "@/lib/db";
@@ -27,7 +28,10 @@ export default async function Repasses() {
           <h1>Repasses</h1>
           <p>Conta corrente de cada evento: vendas, descontos, reservas e os pedidos de repasse dos produtores.</p>
         </div>
-        <NovaConta eventos={livres} />
+        <div className="acoes">
+          <AtivarNotificacoes compacto />
+          <NovaConta eventos={livres} />
+        </div>
       </div>
       <div className="resumo">
         <div className="cartao"><div className="rot">Pedidos aguardando</div><div className="val">{fila.length}<small>{brl(fila.reduce((t, p) => t + p.valor, 0))}</small></div></div>

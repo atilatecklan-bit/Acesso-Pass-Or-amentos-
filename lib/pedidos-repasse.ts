@@ -4,9 +4,10 @@ import { brl } from "./format";
 import { calcular } from "./repasses";
 import { listarMovimentos, listarPedidos, registrarRep, hojeBR, type Conta } from "./repo-repasses";
 import { validarPedido } from "./validar-repasse";
+import { avisarPedido } from "./notificar";
 
 /** Cria um pedido (pelo link do produtor ou pelo painel). Devolve erro ou o id. */
-export async function criarPedido(c: Conta, body: any, meta: { origem: "produtor" | "painel"; ip: string; uid: number | null }): Promise<{ erro: string } | { id: number; numero: number }> {
+export async function criarPedido(c: Conta, body: any, meta: { origem: "produtor" | "painel"; ip: string; uid: number | null; base?: string }): Promise<{ erro: string } | { id: number; numero: number }> {
   if (!c.ativo) return { erro: "Esta conta de repasse está encerrada." };
   const v = validarPedido(body, c);
   if (typeof v === "string") return { erro: v };
@@ -30,6 +31,14 @@ export async function criarPedido(c: Conta, body: any, meta: { origem: "produtor
       const quem = v.tipo === "saque" ? `repasse para ${v.beneficiario.nome}` : `${v.categoria}: ${v.beneficiario.nome}`;
       await registrarRep(c.id, `Pedido nº ${n} recebido`, `${brl(v.valor)} · ${quem}${meta.origem === "painel" ? " (lançado no painel)" : ""}`, { pedido: row!.id, ip: meta.ip, uid: meta.uid });
       await q(`UPDATE repasse_contas SET atualizado_em = NOW() WHERE id = $1`, [c.id]);
+      if (meta.origem === "produtor" && meta.base) {
+        const dest = v.tipo === "saque" ? `Repasse ao produtor · Pix ${v.beneficiario.pix} (${v.beneficiario.nome})` : `${v.categoria}: ${v.beneficiario.nome}${v.descricao ? ` — ${v.descricao}` : ""}`;
+        try {
+          await avisarPedido({ contaId: c.id, evento: c.titulo, numero: n, valor: v.valor, destino: dest, alertas: v.alertas, base: meta.base });
+        } catch (e) {
+          console.error("aviso de pedido", e);
+        }
+      }
       return { id: row!.id, numero: n };
     } catch (e: any) {
       if (!String(e?.message).includes("unique") && !String(e?.code).includes("23505")) throw e;

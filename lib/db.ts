@@ -77,6 +77,15 @@ const SCHEMA = [
   `ALTER TABLE propostas ADD COLUMN IF NOT EXISTS aprovado_por INTEGER`,
   `ALTER TABLE propostas ADD COLUMN IF NOT EXISTS aprovado_versao INTEGER`,
   `ALTER TABLE propostas ADD COLUMN IF NOT EXISTS aprovado_total NUMERIC(14,2)`,
+  `CREATE TABLE IF NOT EXISTS push_inscricoes (
+    id SERIAL PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    endpoint TEXT NOT NULL UNIQUE,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    aparelho TEXT NOT NULL DEFAULT '',
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
   `CREATE TABLE IF NOT EXISTS contratos (
     id SERIAL PRIMARY KEY,
     numero TEXT,

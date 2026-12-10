@@ -532,3 +532,4 @@ code.marcador { display: inline-block; background: var(--laranja-claro); color: 
   .rp-extrato td, .rp-extrato th { padding-left: 6px; padding-right: 6px; }
   .rp-extrato td.num { white-space: nowrap; font-size: 12px; }
 }
+.notif-box { margin-bottom: 4px; }

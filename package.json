@@ -1,6 +1,6 @@
 {
   "name": "acessopass-orcamentos",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -17,7 +17,8 @@
     "pg": "8.23.1",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.2.17",
@@ -26,6 +27,7 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@types/web-push": "^3.6.4",
     "typescript": "5.9.3"
   }
 }
