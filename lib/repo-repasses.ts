@@ -96,6 +96,19 @@ export async function resumoConta(c: Conta): Promise<{ resumo: Resumo; movimento
   return { resumo: calcular(movimentos, pedidos, c.regras, c.data_evento, hojeBR()), movimentos, pedidos };
 }
 
+export interface InfoVendas { vendasOnline: number; taxaPct: number; taxa: number; pendente: number; atualizadoEm: string | null }
+
+/** Números do site para explicar o saldo ao produtor (vêm do financeiro do evento). */
+export async function infoVendas(c: { evento_id: number | null }): Promise<InfoVendas | null> {
+  if (!c.evento_id) return null;
+  const ev = await q1<{ dados: unknown }>(`SELECT dados FROM eventos WHERE id = $1`, [c.evento_id]);
+  const f = json<any>(ev?.dados)?.financeiro;
+  if (!f) return null;
+  const v = Number(f.vendasOnline) || 0, pct = Number(f.taxaOnlinePct) || 0;
+  const taxa = f.taxaOnlineRecebida != null && f.taxaOnlineRecebida !== "" ? Number(f.taxaOnlineRecebida) : (v * pct) / 100;
+  return { vendasOnline: v, taxaPct: pct, taxa: Math.round(taxa * 100) / 100, pendente: Number(f.pendente) || 0, atualizadoEm: f.atualizadoEm || null };
+}
+
 /** Quando as vendas do evento foram atualizadas pela última vez (financeiro do evento). */
 export async function vendasAtualizadasEm(c: { evento_id: number | null }): Promise<string | null> {
   if (!c.evento_id) return null;

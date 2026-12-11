@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import ContaRepasse from "@/components/repasse/ContaRepasse";
 import { exigirUsuario } from "@/lib/auth";
 import { q1, json } from "@/lib/db";
-import { idadeHoras, lerConta, listarHistorico, resumoConta, vendasAtualizadasEm } from "@/lib/repo-repasses";
+import { idadeHoras, infoVendas, lerConta, listarHistorico, resumoConta, vendasAtualizadasEm } from "@/lib/repo-repasses";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +42,7 @@ export default async function VerConta({ params, searchParams }: { params: Promi
         vendasPainel={vendasPainel}
         atualizado={atualizado}
         idade={idadeHoras(atualizado)}
+        info={await infoVendas(c)}
       />
     </>
   );

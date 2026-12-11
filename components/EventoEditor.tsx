@@ -369,11 +369,12 @@ function AbaFinanceiro({ ev, mudar, lancs, setLancs, socios, propostas }: {
           <label className="campo">Ingressos vendidos<CampoValor valor={f.ingressos} onChange={(n) => setF((x) => { x.ingressos = Math.round(n ?? 0); x.atualizadoEm = new Date().toISOString(); })} /></label>
           <label className="campo">Vendas na bilheteria (R$)<CampoValor valor={f.vendasBilheteria} onChange={(n) => setF((x) => { x.vendasBilheteria = n ?? 0; x.atualizadoEm = new Date().toISOString(); })} /></label>
           <label className="campo">Taxa da bilheteria (%)<CampoValor valor={f.taxaBilheteriaPct} onChange={(n) => setF((x) => { x.taxaBilheteriaPct = n ?? 0; })} /></label>
+          <label className="campo">Em aberto, não pago (R$)<CampoValor valor={f.pendente} onChange={(n) => setF((x) => { x.pendente = n ?? 0; x.atualizadoEm = new Date().toISOString(); })} /></label>
           <label className="campo">Reembolsos (R$)<CampoValor valor={f.reembolsos} onChange={(n) => setF((x) => { x.reembolsos = n ?? 0; x.atualizadoEm = new Date().toISOString(); })} /></label>
           <div className="campo"><span>Taxas que ficam com a Acesso Pass</span><strong className="valor-calc">{brl(r.taxaOnline + r.taxaBilheteria)}</strong></div>
         </div>
         <p className="ajuda" style={{ marginTop: 8 }}>
-          Taxa da bilheteria em 0% = festa parceira (nada cobrado na bilheteria). A “taxa do site recebida” vem da reconciliação do painel; se deixar em branco, o sistema calcula pelo %.
+          No painel da ticketeira: “Vendas no site” = FATURADO (já sem os 10%); “Em aberto” = PENDENTE (Pix gerado e não pago). Taxa da bilheteria em 0% = festa parceira (nada cobrado na bilheteria). A “taxa do site recebida” vem da reconciliação do painel; se deixar em branco, o sistema calcula pelo %.
         </p>
       </div>
 

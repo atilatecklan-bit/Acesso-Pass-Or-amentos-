@@ -7,7 +7,8 @@ import Extrato from "@/components/repasse/Extrato";
 import Pedidos from "@/components/repasse/Pedidos";
 import { brl, dataBR } from "@/lib/format";
 import { textoRegras } from "@/lib/repasses";
-import { acessoLiberado, contaPorToken, idadeHoras, resumoConta, vendasAtualizadasEm } from "@/lib/repo-repasses";
+import { acessoLiberado, contaPorToken, idadeHoras, infoVendas, resumoConta, vendasAtualizadasEm } from "@/lib/repo-repasses";
+import ComoCalcula from "@/components/repasse/ComoCalcula";
 import Atualizado from "@/components/repasse/Atualizado";
 import ChavesProdutor from "@/components/repasse/ChavesProdutor";
 
@@ -26,6 +27,7 @@ export default async function RepasseProdutor({ params }: { params: Promise<{ to
   await atualizarDoEvento(c);
   const { resumo, movimentos, pedidos } = await resumoConta(c);
   const atualizado = await vendasAtualizadasEm(c);
+  const info = await infoVendas(c);
   const bloqueado = !c.ativo ? "Esta conta foi encerrada. Para qualquer pedido, fale com a Acesso Pass." : resumo.produtorDeve > 0 ? "Não há saldo para novos pedidos." : "";
   return (
     <div className="rp-publico">
@@ -39,6 +41,7 @@ export default async function RepasseProdutor({ params }: { params: Promise<{ to
 
       <ResumoRepasse r={resumo} />
       <Atualizado em={atualizado} horas={idadeHoras(atualizado)} />
+      {info && <ComoCalcula i={info} />}
 
       {resumo.produtorDeve > 0 && c.regras.pixAcessoPass && (
         <div className="cartao rp-deve">

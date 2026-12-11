@@ -15,6 +15,7 @@ export function validarFinanceiro(x: any): Financeiro {
     vendasBilheteria: num(f.vendasBilheteria),
     taxaBilheteriaPct: num(f.taxaBilheteriaPct),
     reembolsos: num(f.reembolsos),
+    pendente: num(f.pendente),
     ingressos: Math.round(num(f.ingressos)),
     orcamentoPrevisto: num(f.orcamentoPrevisto),
     orcamentoRecebido: num(f.orcamentoRecebido),

@@ -3,6 +3,7 @@
  * com o número da versão e o que mudou. É isso que aparece para a equipe.
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
+  { versao: "2.5.1", data: "2026-12-11", itens: ["Link do produtor explica o valor: pago pelos compradores − taxa de 10% = suas vendas; cobranças em aberto aparecem à parte e não entram no saldo", "Financeiro do evento ganhou o campo “Em aberto, não pago”"] },
   { versao: "2.5.0", data: "2026-12-11", itens: ["Repasses: o próprio produtor cadastra a chave Pix pelo link, confirmando com o PIN e só no CPF/CNPJ dele", "A equipe recebe aviso no aparelho e no WhatsApp quando o produtor cadastra ou remove uma chave"] },
   { versao: "2.4.1", data: "2026-12-10", itens: ["Repasses mostram a data e a hora em que as vendas foram atualizadas", "Aviso em vermelho no painel quando as vendas de um evento estão com mais de 24 horas"] },
   { versao: "2.4.0", data: "2026-12-10", itens: ["Aviso de novo pedido de repasse no celular (notificação do app, como a de Pix)", "Mensagem automática no WhatsApp do financeiro via Z-API ou Evolution API (Configurações → Avisos)"] },

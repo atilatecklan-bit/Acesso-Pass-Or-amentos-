@@ -158,6 +158,8 @@ export interface Financeiro {
   /** % cobrado sobre a bilheteria (0 = festa parceira, sem cobrança) */
   taxaBilheteriaPct: number;
   reembolsos: number;
+  /** cobranças geradas e ainda não pagas (Pix em aberto) — não entram no saldo */
+  pendente: number;
   ingressos: number;
   /** valor do orçamento (equipamentos/equipe) combinado com o produtor */
   orcamentoPrevisto: number;
@@ -175,6 +177,7 @@ export const FIN_VAZIO: Financeiro = {
   vendasBilheteria: 0,
   taxaBilheteriaPct: 0,
   reembolsos: 0,
+  pendente: 0,
   ingressos: 0,
   orcamentoPrevisto: 0,
   orcamentoRecebido: 0,
