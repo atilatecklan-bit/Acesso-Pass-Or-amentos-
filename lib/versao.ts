@@ -3,6 +3,7 @@
  * com o número da versão e o que mudou. É isso que aparece para a equipe.
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
+  { versao: "2.4.1", data: "2026-12-10", itens: ["Repasses mostram a data e a hora em que as vendas foram atualizadas", "Aviso em vermelho no painel quando as vendas de um evento estão com mais de 24 horas"] },
   { versao: "2.4.0", data: "2026-12-10", itens: ["Aviso de novo pedido de repasse no celular (notificação do app, como a de Pix)", "Mensagem automática no WhatsApp do financeiro via Z-API ou Evolution API (Configurações → Avisos)"] },
   { versao: "2.3.1", data: "2026-12-10", itens: ["Repasses: as vendas e os reembolsos do Financeiro do evento entram sozinhos no extrato ao abrir a conta (painel e link do produtor)"] },
   {

@@ -5,7 +5,7 @@ import Pedidos from "@/components/repasse/Pedidos";
 import { exigirUsuario } from "@/lib/auth";
 import { q } from "@/lib/db";
 import { brl, dataBR } from "@/lib/format";
-import { listarContas, pedidosPendentesGerais } from "@/lib/repo-repasses";
+import { idadeHoras, listarContas, pedidosPendentesGerais, vendasAtualizadasEm } from "@/lib/repo-repasses";
 import { atualizarDoEvento } from "@/lib/sincronizar-repasse";
 
 export const metadata = { title: "Repasses" };
@@ -19,6 +19,7 @@ export default async function Repasses() {
     pedidosPendentesGerais(),
     q<{ id: number; nome: string; data: string }>(`SELECT id, nome, data FROM eventos WHERE id NOT IN (SELECT evento_id FROM repasse_contas WHERE evento_id IS NOT NULL) ORDER BY data DESC`),
   ]);
+  const idades = new Map(await Promise.all(contas.map(async (c) => [c.id, idadeHoras(await vendasAtualizadasEm(c))] as const)));
   const tot = (k: "saldo" | "disponivel" | "repassado") => contas.filter((c) => c.ativo).reduce((t, c) => t + c.resumo[k], 0);
   const devendo = contas.filter((c) => c.resumo.produtorDeve > 0);
   return (
@@ -55,7 +56,7 @@ export default async function Repasses() {
               {contas.length === 0 && <tr><td colSpan={6} className="vazio">Nenhuma conta de repasse ainda.</td></tr>}
               {contas.map((c) => (
                 <tr key={c.id} className={c.ativo ? "" : "inativo"}>
-                  <td><Link href={`/repasses/${c.id}`}><strong>{c.titulo}</strong></Link><span className="mudo" style={{ display: "block", fontSize: 12 }}>{c.data_evento ? dataBR(c.data_evento) : ""}{c.ativo ? "" : " · encerrada"}{c.tem_pin ? "" : " · sem PIN"}</span></td>
+                  <td><Link href={`/repasses/${c.id}`}><strong>{c.titulo}</strong></Link><span className="mudo" style={{ display: "block", fontSize: 12 }}>{c.data_evento ? dataBR(c.data_evento) : ""}{c.ativo ? "" : " · encerrada"}{c.tem_pin ? "" : " · sem PIN"}{c.evento_id && (idades.get(c.id) ?? 999) > 24 ? <b className="neg"> · vendas desatualizadas</b> : null}</span></td>
                   <td>{c.produtor.nome || "—"}</td>
                   <td className="num">{brl(c.resumo.vendas)}</td>
                   <td className={`num ${c.resumo.saldo < 0 ? "neg" : ""}`}>{brl(c.resumo.saldo)}</td>

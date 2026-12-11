@@ -48,6 +48,8 @@ function CampoValor({ valor, onChange, placeholder }: { valor: number | null; on
   );
 }
 
+const quando = (v: string) => (v.length > 10 ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }) : v.split("-").reverse().join("/"));
+
 export default function EventoEditor(p: Props) {
   const [ev, setEv] = useState<EventoProps>(p.evento);
   const [aba, setAba] = useState(p.abaInicial && ["info", "checklist", "financeiro"].includes(p.abaInicial) ? p.abaInicial : "checklist");
@@ -359,15 +361,15 @@ function AbaFinanceiro({ ev, mudar, lancs, setLancs, socios, propostas }: {
       </div>
 
       <div className="cartao">
-        <h2>Vendas e taxas <small>{f.fonte ? `fonte: ${f.fonte}${f.atualizadoEm ? `, em ${dataBR(f.atualizadoEm)}` : ""}` : "preencha com os números do painel"}</small></h2>
+        <h2>Vendas e taxas <small>{f.fonte ? `fonte: ${f.fonte}${f.atualizadoEm ? `, atualizado em ${quando(f.atualizadoEm)}` : ""}` : "preencha com os números do painel"}</small></h2>
         <div className="grade g4">
-          <label className="campo">Vendas no site (R$)<CampoValor valor={f.vendasOnline} onChange={(n) => setF((x) => { x.vendasOnline = n ?? 0; x.atualizadoEm = new Date().toISOString().slice(0, 10); })} /></label>
+          <label className="campo">Vendas no site (R$)<CampoValor valor={f.vendasOnline} onChange={(n) => setF((x) => { x.vendasOnline = n ?? 0; x.atualizadoEm = new Date().toISOString(); x.fonte = x.fonte || "Painel acessopass.com.br"; })} /></label>
           <label className="campo">Taxa do site (%)<CampoValor valor={f.taxaOnlinePct} onChange={(n) => setF((x) => { x.taxaOnlinePct = n ?? 0; })} /></label>
           <label className="campo">Taxa do site recebida (R$)<CampoValor valor={f.taxaOnlineRecebida} placeholder={brl((f.vendasOnline * f.taxaOnlinePct) / 100)} onChange={(n) => setF((x) => { x.taxaOnlineRecebida = n; })} /></label>
-          <label className="campo">Ingressos vendidos<CampoValor valor={f.ingressos} onChange={(n) => setF((x) => { x.ingressos = Math.round(n ?? 0); })} /></label>
-          <label className="campo">Vendas na bilheteria (R$)<CampoValor valor={f.vendasBilheteria} onChange={(n) => setF((x) => { x.vendasBilheteria = n ?? 0; })} /></label>
+          <label className="campo">Ingressos vendidos<CampoValor valor={f.ingressos} onChange={(n) => setF((x) => { x.ingressos = Math.round(n ?? 0); x.atualizadoEm = new Date().toISOString(); })} /></label>
+          <label className="campo">Vendas na bilheteria (R$)<CampoValor valor={f.vendasBilheteria} onChange={(n) => setF((x) => { x.vendasBilheteria = n ?? 0; x.atualizadoEm = new Date().toISOString(); })} /></label>
           <label className="campo">Taxa da bilheteria (%)<CampoValor valor={f.taxaBilheteriaPct} onChange={(n) => setF((x) => { x.taxaBilheteriaPct = n ?? 0; })} /></label>
-          <label className="campo">Reembolsos (R$)<CampoValor valor={f.reembolsos} onChange={(n) => setF((x) => { x.reembolsos = n ?? 0; })} /></label>
+          <label className="campo">Reembolsos (R$)<CampoValor valor={f.reembolsos} onChange={(n) => setF((x) => { x.reembolsos = n ?? 0; x.atualizadoEm = new Date().toISOString(); })} /></label>
           <div className="campo"><span>Taxas que ficam com a Acesso Pass</span><strong className="valor-calc">{brl(r.taxaOnline + r.taxaBilheteria)}</strong></div>
         </div>
         <p className="ajuda" style={{ marginTop: 8 }}>

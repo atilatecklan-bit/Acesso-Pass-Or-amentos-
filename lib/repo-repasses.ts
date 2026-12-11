@@ -96,6 +96,19 @@ export async function resumoConta(c: Conta): Promise<{ resumo: Resumo; movimento
   return { resumo: calcular(movimentos, pedidos, c.regras, c.data_evento, hojeBR()), movimentos, pedidos };
 }
 
+/** Quando as vendas do evento foram atualizadas pela última vez (financeiro do evento). */
+export async function vendasAtualizadasEm(c: { evento_id: number | null }): Promise<string | null> {
+  if (!c.evento_id) return null;
+  const ev = await q1<{ dados: unknown }>(`SELECT dados FROM eventos WHERE id = $1`, [c.evento_id]);
+  return json<any>(ev?.dados)?.financeiro?.atualizadoEm || null;
+}
+
+export function idadeHoras(iso: string | null): number | null {
+  if (!iso) return null;
+  const t = iso.length > 10 ? new Date(iso).getTime() : new Date(iso + "T23:59:59-03:00").getTime();
+  return Number.isFinite(t) ? (Date.now() - t) / 3600_000 : null;
+}
+
 export async function listarContas() {
   const rows = await q(`SELECT ${CAMPOS_CONTA} FROM repasse_contas ORDER BY ativo DESC, COALESCE(data_evento, '9999') DESC, id DESC`);
   const contas = rows.map(linhaConta);

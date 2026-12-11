@@ -4,6 +4,7 @@ import FormPedido from "./FormPedido";
 import Pedidos from "./Pedidos";
 import ResumoRepasse from "./Resumo";
 import Extrato from "./Extrato";
+import Atualizado from "./Atualizado";
 import { brl, dataHoraBR } from "@/lib/format";
 import { docValido } from "@/lib/contratos";
 import { foneWhats } from "@/lib/pdf-cliente";
@@ -191,7 +192,7 @@ function Config({ conta }: { conta: Conta }) {
   );
 }
 
-export default function ContaRepasse(p: { conta: Conta; resumo: Resumo; movimentos: Movimento[]; pedidos: Pedido[]; historico: HistRep[]; aba: string; vendasPainel: number | null }) {
+export default function ContaRepasse(p: { conta: Conta; resumo: Resumo; movimentos: Movimento[]; pedidos: Pedido[]; historico: HistRep[]; aba: string; vendasPainel: number | null; atualizado: string | null; idade: number | null }) {
   const [aba, setAba] = useState(p.aba);
   const [lancando, setLancando] = useState(false);
   const [msg, setMsg] = useState<{ t: "ok" | "erro"; m: string } | null>(null);
@@ -243,6 +244,7 @@ export default function ContaRepasse(p: { conta: Conta; resumo: Resumo; moviment
           </div>
           <aside>
             <ResumoRepasse r={p.resumo} />
+            {c.evento_id && <Atualizado em={p.atualizado} horas={p.idade} equipe />}
             <div className="acoes" style={{ marginTop: 10 }}>
               <a className="btn pequeno" href={`/imprimir/repasse/${c.id}`}>Extrato em PDF</a>
               {c.token && <a className="btn pequeno" href={`/r/${c.token}`} target="_blank" rel="noreferrer">Ver como o produtor</a>}

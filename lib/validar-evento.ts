@@ -19,7 +19,7 @@ export function validarFinanceiro(x: any): Financeiro {
     orcamentoPrevisto: num(f.orcamentoPrevisto),
     orcamentoRecebido: num(f.orcamentoRecebido),
     fonte: txt(f.fonte, 200),
-    atualizadoEm: txt(f.atualizadoEm, 10),
+    atualizadoEm: txt(f.atualizadoEm, 30),
     obs: txt(f.obs, 2000),
   };
 }
