@@ -9,6 +9,7 @@ import { brl, dataBR } from "@/lib/format";
 import { textoRegras } from "@/lib/repasses";
 import { acessoLiberado, contaPorToken, idadeHoras, resumoConta, vendasAtualizadasEm } from "@/lib/repo-repasses";
 import Atualizado from "@/components/repasse/Atualizado";
+import ChavesProdutor from "@/components/repasse/ChavesProdutor";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Repasses · Acesso Pass", robots: { index: false, follow: false } };
@@ -47,6 +48,8 @@ export default async function RepasseProdutor({ params }: { params: Promise<{ to
       )}
 
       <NovoPedidoProdutor token={token} contaId={c.id} titulo={c.titulo} chaves={c.chaves} regras={c.regras} disponivel={resumo.disponivel} bloqueado={bloqueado} />
+
+      <ChavesProdutor token={token} chaves={c.chaves} produtor={{ nome: c.produtor.nome, documento: c.produtor.documento }} />
 
       <section className="cartao">
         <h2 className="ct-sec">Meus pedidos</h2>

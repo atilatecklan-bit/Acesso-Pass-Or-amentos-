@@ -163,7 +163,7 @@ export default function FormPedido(p: {
             </div>
           )}
           {p.chaves.length === 0 && p.regras.somenteChavesCadastradas && (
-            <div className="aviso erro">Nenhuma chave Pix cadastrada ainda. Peça para a Acesso Pass cadastrar a chave do produtor.</div>
+            <div className="aviso erro">Nenhuma chave Pix cadastrada ainda. Cadastre a sua em “Minhas chaves Pix”, logo abaixo, e volte aqui.</div>
           )}
         </>
       ) : (

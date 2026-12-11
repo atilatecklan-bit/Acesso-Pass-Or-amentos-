@@ -32,7 +32,10 @@ export function validarChaves(x: any): ChavePix[] | string {
     if (!tipo || !pixValido(tipo, chave)) return `Chave Pix inválida: ${chave || "(vazia)"}`;
     const documento = txt(c?.documento, 30);
     if (documento && !docValido(documento)) return `CPF/CNPJ do titular inválido na chave ${chave}.`;
-    out.push({ id: txt(c?.id, 40) || Math.random().toString(36).slice(2, 10), tipo, chave, titular: txt(c?.titular, 160), documento: documento ? formatarDoc(documento) : "", banco: txt(c?.banco, 80) });
+    out.push({
+      id: txt(c?.id, 40) || Math.random().toString(36).slice(2, 10), tipo, chave, titular: txt(c?.titular, 160), documento: documento ? formatarDoc(documento) : "", banco: txt(c?.banco, 80),
+      origem: c?.origem === "produtor" ? "produtor" : "equipe", criado_em: txt(c?.criado_em, 30) || new Date().toISOString(),
+    });
   }
   return out;
 }
@@ -75,7 +78,7 @@ export function validarPedido(b: any, ctx: { regras: Regras; chaves: ChavePix[];
     if (ch) {
       ben = { nome: ch.titular || ctx.produtor.nome, documento: ch.documento || ctx.produtor.documento, forma: "pix", pixTipo: ch.tipo, pix: ch.chave, banco: ch.banco, boleto: "" };
     } else {
-      if (ctx.regras.somenteChavesCadastradas) return "Escolha uma das chaves Pix cadastradas. Para usar outra, fale com a Acesso Pass.";
+      if (ctx.regras.somenteChavesCadastradas) return "Escolha uma das suas chaves Pix cadastradas. Para usar outra, cadastre em “Minhas chaves Pix”.";
       const pixTipo = (b?.pixTipo in TIPOS_PIX ? b.pixTipo : "") as TipoPix;
       const pix = txt(b?.pix, 140);
       if (!pixTipo || !pixValido(pixTipo, pix)) return "Chave Pix inválida.";

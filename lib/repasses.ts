@@ -49,7 +49,7 @@ export const SELO_PEDIDO: Record<StatusPedido, string> = { pendente: "enviada", 
 export type TipoPix = "cpf" | "cnpj" | "email" | "telefone" | "aleatoria";
 export const TIPOS_PIX: Record<TipoPix, string> = { cpf: "CPF", cnpj: "CNPJ", email: "E-mail", telefone: "Telefone", aleatoria: "Chave aleatória" };
 
-export interface ChavePix { id: string; tipo: TipoPix; chave: string; titular: string; documento: string; banco: string }
+export interface ChavePix { id: string; tipo: TipoPix; chave: string; titular: string; documento: string; banco: string; origem?: "produtor" | "equipe"; criado_em?: string }
 
 export interface Beneficiario {
   nome: string;
@@ -221,7 +221,7 @@ export function textoRegras(r: Regras, dataEvento: string | null, brl: (v: numbe
     t.push(`${r.reservaPct}% das vendas ficam em reserva de segurança para reembolsos e contestações de cartão, liberada ${r.reservaDias} dia(s) após o evento${dataEvento ? ` (${dataEvento.split("-").reverse().join("/")} + ${r.reservaDias})` : ""}.`);
   if (r.minimo > 0) t.push(`Valor mínimo por pedido: ${brl(r.minimo)}.`);
   t.push(`Pedidos aprovados são pagos via Pix em até ${r.prazoDias} dia(s) útil(eis).`);
-  if (r.somenteChavesCadastradas) t.push("Repasses ao produtor só vão para chaves Pix cadastradas no nome do produtor (mesmo CPF/CNPJ).");
+  if (r.somenteChavesCadastradas) t.push("O produtor cadastra a própria chave Pix aqui no link, confirmando com o PIN. Os repasses só vão para essas chaves, no nome do produtor (mesmo CPF/CNPJ).");
   if (r.permitirTerceiros) t.push("Você pode pedir pagamento direto a terceiros do evento (banda, fornecedor, colaborador, contas), anexando nota, boleto ou recibo.");
   t.push("Reembolsos e contestações de cartão que acontecerem depois são descontados do saldo; se o saldo não cobrir, o valor é cobrado do produtor.");
   return t;

@@ -115,6 +115,15 @@ export async function enviarWhats(texto: string, cfg?: ConfigWhats): Promise<str
   return erros;
 }
 
+/* ---------- aviso genérico para a equipe (aparelho + WhatsApp) ---------- */
+
+export async function avisarEquipe(a: { titulo: string; texto: string; url: string; base: string; tag?: string }) {
+  await Promise.allSettled([
+    enviarPush({ titulo: a.titulo, corpo: a.texto, url: a.url, tag: a.tag }),
+    enviarWhats(`🔔 *${a.titulo}*\n\n${a.texto}\n\nAbrir no painel: ${a.base}${a.url}`),
+  ]);
+}
+
 /* ---------- aviso de pedido de repasse ---------- */
 
 export async function avisarPedido(p: { contaId: number; evento: string; numero: number; valor: number; destino: string; alertas: string[]; base: string }) {

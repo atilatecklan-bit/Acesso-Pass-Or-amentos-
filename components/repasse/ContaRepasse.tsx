@@ -125,7 +125,7 @@ function Config({ conta }: { conta: Conta }) {
           </label>
           <div className="campo">Enviar pelo WhatsApp
             <div className="acoes">
-              <button className="btn pequeno whats" disabled={!foneWhats(prod.whatsapp)} onClick={() => zap(`Olá${nome ? `, ${nome}` : ""}! Este é o seu link de repasses do evento ${titulo} na Acesso Pass. Por ele você acompanha vendas, saldo e extrato e faz os pedidos de repasse e de pagamento a terceiros:\n\n${url}\n\nO PIN de acesso vai em outra mensagem.`)}>1. Link</button>
+              <button className="btn pequeno whats" disabled={!foneWhats(prod.whatsapp)} onClick={() => zap(`Olá${nome ? `, ${nome}` : ""}! Este é o seu link de repasses do evento ${titulo} na Acesso Pass. Por ele você acompanha vendas, saldo e extrato, cadastra a sua chave Pix e faz os pedidos de repasse e de pagamento a terceiros:\n\n${url}\n\nO PIN de acesso vai em outra mensagem.`)}>1. Link</button>
               <button className="btn pequeno whats" disabled={!pinDefinido || !foneWhats(prod.whatsapp)} title={pinDefinido ? "" : "Defina o PIN agora para poder enviar"} onClick={() => zap(`PIN de acesso aos repasses: ${pinDefinido}\nNão compartilhe.`)}>2. PIN</button>
             </div>
             <span className="ajuda">Link e PIN em mensagens separadas. O PIN só aparece aqui logo depois de definido.</span>
@@ -148,8 +148,8 @@ function Config({ conta }: { conta: Conta }) {
       </section>
 
       <section className="cartao">
-        <h2 className="ct-sec">Chaves Pix do produtor</h2>
-        <p className="ajuda" style={{ marginBottom: 8 }}>Os repasses vão só para estas chaves. Confira se o titular é o próprio produtor (mesmo CPF/CNPJ).</p>
+        <h2 className="ct-sec">Chaves Pix do produtor {chaves.some((k) => k.origem === "produtor") ? <small className="mudo">· cadastradas pelo produtor</small> : null}</h2>
+        <p className="ajuda" style={{ marginBottom: 8 }}>O produtor cadastra as próprias chaves pelo link (confirmando com o PIN, e só no CPF/CNPJ dele). A equipe é avisada a cada chave nova. Preencha o CPF/CNPJ do produtor acima para o sistema conferir a titularidade.</p>
         {chaves.map((c, i) => {
           const ch = (k: keyof ChavePix, v: string) => m(setChaves)(chaves.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
           return (
@@ -158,12 +158,13 @@ function Config({ conta }: { conta: Conta }) {
               <input value={c.chave} placeholder="Chave" onChange={(e) => ch("chave", e.target.value)} className={c.chave && !pixValido(c.tipo as TipoPix, c.chave) ? "invalido" : ""} />
               <input value={c.titular} placeholder="Titular" onChange={(e) => ch("titular", e.target.value)} />
               <input value={c.documento} placeholder="CPF/CNPJ do titular" onChange={(e) => ch("documento", e.target.value)} />
-              <input value={c.banco} placeholder="Banco" onChange={(e) => ch("banco", e.target.value)} />
+              <input value={c.banco} placeholder={c.origem === "produtor" ? "Banco · cadastrada pelo produtor" : "Banco"} title={c.origem === "produtor" ? `Cadastrada pelo produtor${c.criado_em ? " em " + new Date(c.criado_em).toLocaleString("pt-BR") : ""}` : ""} onChange={(e) => ch("banco", e.target.value)} />
               <button className="x" onClick={() => m(setChaves)(chaves.filter((_, j) => j !== i))}>×</button>
             </div>
           );
         })}
-        <button className="btn pequeno" onClick={() => m(setChaves)([...chaves, { id: Math.random().toString(36).slice(2, 10), tipo: "cnpj", chave: "", titular: prod.nome, documento: prod.documento, banco: "" }])}>+ Chave Pix</button>
+        {chaves.length === 0 && <p className="mudo">Nenhuma chave ainda — o produtor cadastra pelo link.</p>}
+        <button className="link-btn" onClick={() => m(setChaves)([...chaves, { id: Math.random().toString(36).slice(2, 10), tipo: "cnpj", chave: "", titular: prod.nome, documento: prod.documento, banco: "", origem: "equipe" }])}>Cadastrar pela equipe (exceção)</button>
       </section>
 
       <section className="cartao">
