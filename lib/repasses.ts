@@ -172,8 +172,19 @@ export function somarDias(iso: string, dias: number) {
 
 export function calcular(movs: Movimento[], pedidos: Pick<Pedido, "status" | "valor">[], regras: Regras, dataEvento: string | null, hoje = new Date().toISOString().slice(0, 10)): Resumo {
   let creditos = 0, debitos = 0, vendas = 0, orc = 0, repassado = 0;
+  const porId = new Map(movs.map((m) => [m.id, m]));
   for (const m of movs) {
     const v = Number(m.valor);
+    // estorno anula o lançamento original (não vira "desconto" nem infla as vendas)
+    const o = m.estorno_de ? porId.get(m.estorno_de) : undefined;
+    if (o) {
+      if (natureza(o) === "credito") creditos -= v;
+      else debitos -= v;
+      if (o.tipo === "vendas" || o.tipo === "vendas_pdv") vendas -= v;
+      if (o.tipo === "orcamento") orc -= v;
+      if (o.tipo === "repasse" || o.tipo === "terceiro") repassado -= v;
+      continue;
+    }
     if (natureza(m) === "credito") creditos += v;
     else debitos += v;
     if (m.tipo === "vendas" || m.tipo === "vendas_pdv") vendas += v;
