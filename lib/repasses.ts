@@ -12,7 +12,7 @@ export const TIPOS_MOV: Record<string, TipoMov> = {
   taxa: { rotulo: "Taxa da Acesso Pass", natureza: "debito", ajuda: "% sobre vendas combinada no orçamento (ex.: PDV)" },
   reembolso: { rotulo: "Reembolso a comprador", natureza: "debito", ajuda: "Cancelamentos devolvidos ao comprador" },
   chargeback: { rotulo: "Chargeback (contestação de cartão)", natureza: "debito", ajuda: "Compra contestada no cartão" },
-  repasse: { rotulo: "Repasse ao produtor", natureza: "debito", ajuda: "Gerado ao marcar um pedido como pago" },
+  repasse: { rotulo: "Repasse ao produtor", natureza: "debito", ajuda: "Entra sozinho ao marcar um pedido como pago; lance aqui só o que foi entregue fora do sistema (ex.: dinheiro em mãos na festa)" },
   terceiro: { rotulo: "Pagamento a terceiro", natureza: "debito", ajuda: "Banda, fornecedor, colaborador ou conta paga a pedido do produtor" },
   ajuste_debito: { rotulo: "Ajuste contra o produtor", natureza: "debito", ajuda: "Correção ou débito combinado" },
 };

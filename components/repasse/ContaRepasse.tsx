@@ -25,7 +25,7 @@ const hoje = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/S
 function Lancamento({ contaId, resumo }: { contaId: number; resumo: Resumo }) {
   const [f, setF] = useState({ data: hoje(), tipo: "vendas", descricao: "", valor: "" });
   const [erro, setErro] = useState("");
-  const tipos = Object.entries(TIPOS_MOV).filter(([k]) => k !== "repasse" && k !== "terceiro");
+  const tipos = Object.entries(TIPOS_MOV).filter(([k]) => k !== "terceiro");
   const sugestaoOrc = Math.max(0, Math.min(resumo.reservaOrcamento, resumo.saldo));
   async function lancar(e: React.FormEvent) {
     e.preventDefault();

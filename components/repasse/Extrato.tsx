@@ -3,7 +3,10 @@ import { brl, dataBR } from "@/lib/format";
 import { TIPOS_MOV, extrato, natureza, type Movimento } from "@/lib/repasses";
 
 export default function Extrato({ movs, onEstornar }: { movs: Movimento[]; onEstornar?: (m: Movimento) => void }) {
-  const linhas = extrato(movs).reverse();
+  // Para o produtor, correções estornadas (e os estornos) somem: se anulam e só confundem.
+  const anulados = new Set<number>();
+  if (!onEstornar) for (const m of movs) if (m.estorno_de && movs.some((o) => o.id === m.estorno_de)) { anulados.add(m.id); anulados.add(m.estorno_de); }
+  const linhas = extrato(movs.filter((m) => !anulados.has(m.id))).reverse();
   const estornados = new Set(movs.filter((m) => m.estorno_de).map((m) => m.estorno_de));
   if (!linhas.length) return <p className="mudo">Nenhum lançamento ainda.</p>;
   return (

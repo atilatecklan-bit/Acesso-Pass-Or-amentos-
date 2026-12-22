@@ -4,7 +4,11 @@ import type { Conta } from "@/lib/repo-repasses";
 
 /** Prestação de contas em PDF (mesmo documento para a equipe e para o produtor). */
 export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: Conta; r: Resumo; movs: Movimento[]; pedidos: Pedido[]; logo?: string; empresa: { nome: string; rodape: string; site: string } }) {
-  const linhas = extrato(movs);
+  // Lançamentos corrigidos (estornados) e os próprios estornos não entram no documento do produtor:
+  // eles se anulam e só confundem. O histórico completo continua no painel.
+  const anulados = new Set<number>();
+  for (const m of movs) if (m.estorno_de && movs.some((o) => o.id === m.estorno_de)) { anulados.add(m.id); anulados.add(m.estorno_de); }
+  const linhas = extrato(movs.filter((m) => !anulados.has(m.id)));
   return (
     <article className="doc rp-doc">
       <header className="cab">
@@ -27,7 +31,11 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
         </tbody>
       </table>
 
-      <h2 style={{ marginTop: 18 }}>Lançamentos</h2>
+      <h2 style={{ marginTop: 18 }}>Como chegamos nesse valor</h2>
+      <p className="nota" style={{ marginBottom: 8 }}>
+        Cada linha abaixo é um valor que entrou a seu favor (+) ou foi descontado (−), com a explicação ao lado. O saldo vai sendo somado linha a linha
+        até chegar no valor do evento.
+      </p>
       <table>
         <thead><tr><th>Data</th><th>Lançamento</th><th className="r">Valor</th><th className="r">Saldo</th></tr></thead>
         <tbody>

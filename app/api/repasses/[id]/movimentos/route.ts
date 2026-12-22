@@ -12,7 +12,7 @@ export async function POST(req: Request, c: { params: Promise<{ id: string }> })
   if (!(await lerConta(id))) return erro("Conta não encontrada.", 404);
   const b = await corpo(req);
   const tipo = String(b?.tipo ?? "");
-  if (!TIPOS_MOV[tipo] || tipo === "repasse" || tipo === "terceiro") return erro("Tipo de lançamento inválido. Repasses e pagamentos a terceiros entram pelos pedidos.");
+  if (!TIPOS_MOV[tipo] || tipo === "terceiro") return erro("Tipo de lançamento inválido. Pagamentos a terceiros entram pelos pedidos.");
   const valor = Math.round(Number(b?.valor) * 100) / 100;
   if (!Number.isFinite(valor) || valor <= 0) return erro("Informe um valor maior que zero.");
   const data = String(b?.data ?? "");
