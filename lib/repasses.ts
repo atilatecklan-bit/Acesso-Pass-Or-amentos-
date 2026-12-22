@@ -10,6 +10,7 @@ export const TIPOS_MOV: Record<string, TipoMov> = {
   ajuste_credito: { rotulo: "Ajuste a favor do produtor", natureza: "credito", ajuda: "Correção ou crédito combinado" },
   orcamento: { rotulo: "Desconto do orçamento", natureza: "debito", ajuda: "Parte do valor do orçamento/serviços retida pela Acesso Pass" },
   taxa: { rotulo: "Taxa da Acesso Pass", natureza: "debito", ajuda: "% sobre vendas combinada no orçamento (ex.: PDV)" },
+  taxa_maquina: { rotulo: "Taxa da máquina de cartão", natureza: "debito", ajuda: "O que a maquininha/banco desconta do cartão e do Pix" },
   reembolso: { rotulo: "Reembolso a comprador", natureza: "debito", ajuda: "Cancelamentos devolvidos ao comprador" },
   chargeback: { rotulo: "Chargeback (contestação de cartão)", natureza: "debito", ajuda: "Compra contestada no cartão" },
   repasse: { rotulo: "Repasse ao produtor", natureza: "debito", ajuda: "Entra sozinho ao marcar um pedido como pago; lance aqui só o que foi entregue fora do sistema (ex.: dinheiro em mãos na festa)" },
