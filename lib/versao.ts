@@ -3,7 +3,7 @@
  * com o número da versão e o que mudou. É isso que aparece para a equipe.
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
-  { versao: "2.5.3", data: "2026-12-22", itens: ["Novo tipo de lançamento: taxa da máquina de cartão", "Extrato de repasse em PDF mostra só os lançamentos que valem (correções estornadas ficam de fora) e explica como se chega no valor"] },
+  { versao: "2.5.3", data: "2026-12-22", itens: ["Extrato em PDF mais limpo: colunas espaçadas, título curto em cada lançamento e observações do acordo", "Novo tipo de lançamento: taxa da máquina de cartão", "Extrato de repasse em PDF mostra só os lançamentos que valem (correções estornadas ficam de fora) e explica como se chega no valor"] },
   { versao: "2.5.2", data: "2026-12-22", itens: ["Repasses: lançamento estornado deixa de contar nas vendas e na reserva (o estorno anula o original em vez de aparecer como desconto)"] },
   { versao: "2.5.1", data: "2026-12-11", itens: ["Link do produtor explica o valor: pago pelos compradores − taxa de 10% = suas vendas; cobranças em aberto aparecem à parte e não entram no saldo", "Financeiro do evento ganhou o campo “Em aberto, não pago”"] },
   { versao: "2.5.0", data: "2026-12-11", itens: ["Repasses: o próprio produtor cadastra a chave Pix pelo link, confirmando com o PIN e só no CPF/CNPJ dele", "A equipe recebe aviso no aparelho e no WhatsApp quando o produtor cadastra ou remove uma chave"] },

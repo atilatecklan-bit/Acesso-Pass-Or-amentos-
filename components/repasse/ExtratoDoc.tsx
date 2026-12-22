@@ -37,12 +37,12 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
         até chegar no valor do evento.
       </p>
       <table>
-        <thead><tr><th>Data</th><th>Lançamento</th><th className="r">Valor</th><th className="r">Saldo</th></tr></thead>
+        <thead><tr><th className="data">Data</th><th>Lançamento</th><th className="r">Valor</th><th className="r">Saldo</th></tr></thead>
         <tbody>
           {linhas.map((m) => (
             <tr key={m.id}>
-              <td>{dataBR(m.data)}</td>
-              <td>{TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}{m.descricao ? <span className="det">{m.descricao}</span> : null}</td>
+              <td className="data">{dataBR(m.data)}</td>
+              <td>{m.descricao ? <><strong>{m.descricao.split(":")[0].length < 60 && m.descricao.includes(":") ? m.descricao.split(":")[0] : TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}</strong><span className="det">{m.descricao.includes(":") && m.descricao.split(":")[0].length < 60 ? m.descricao.slice(m.descricao.indexOf(":") + 1).trim() : m.descricao}</span></> : TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}</td>
               <td className="r">{natureza(m) === "credito" ? "+" : "−"} {brl(m.valor)}</td>
               <td className="r">{brl(m.saldo)}</td>
             </tr>
@@ -67,6 +67,13 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
               ))}
             </tbody>
           </table>
+        </>
+      )}
+
+      {c.regras.observacoes && (
+        <>
+          <h2 style={{ marginTop: 18 }}>Observações</h2>
+          <p className="para" style={{ whiteSpace: "pre-line" }}>{c.regras.observacoes}</p>
         </>
       )}
 

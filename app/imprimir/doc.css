@@ -146,6 +146,14 @@ body.imprimir { background: #e9e9ef; }
   .doc-wrap.leitura:not(.capturando) .contrato-doc table { font-size: 12px; }
   .faixa-ct { margin: 10px 8px 0; }
 }
+/* extrato de repasses */
+.doc.rp-doc th, .doc.rp-doc td { padding-left: 6pt; padding-right: 6pt; }
+.doc.rp-doc th:first-child, .doc.rp-doc td:first-child { padding-left: 0; }
+.doc.rp-doc th:last-child, .doc.rp-doc td:last-child { padding-right: 0; }
+.doc.rp-doc td.r, .doc.rp-doc th.r { white-space: nowrap; }
+.doc.rp-doc td.data { white-space: nowrap; width: 62pt; color: #4a4a55; }
+.doc.rp-doc tr.sub td, .doc.rp-doc tr.total-ct td { font-weight: 700; }
+
 @media print { .faixa-ct, .assinar-wrap { display: none !important; } }
 
 @media print {
