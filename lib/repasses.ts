@@ -219,7 +219,9 @@ export function calcular(movs: Movimento[], pedidos: Pick<Pedido, "status" | "va
 
 /** Extrato com saldo acumulado, do mais antigo para o mais novo. */
 export function extrato(movs: Movimento[]) {
-  const ord = [...movs].sort((a, b) => (a.data === b.data ? a.id - b.id : a.data < b.data ? -1 : 1));
+  // mesmo dia: primeiro o que entra, depois o que sai (o saldo não fica negativo à toa)
+  const peso = (m: Movimento) => (natureza(m) === "credito" ? 0 : 1);
+  const ord = [...movs].sort((a, b) => (a.data !== b.data ? (a.data < b.data ? -1 : 1) : peso(a) - peso(b) || a.id - b.id));
   let s = 0;
   return ord.map((m) => ({ ...m, saldo: r2((s += sinal(m))) }));
 }
