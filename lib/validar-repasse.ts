@@ -1,4 +1,4 @@
-import { CATEGORIAS_TERCEIRO, PRODUTOR_VAZIO, TIPOS_PIX, boletoValido, normalizarRegras, pixValido, soDigitos, type Anexo, type Beneficiario, type ChavePix, type Produtor, type Regras, type TipoPix } from "./repasses";
+import { lerValor, CATEGORIAS_TERCEIRO, PRODUTOR_VAZIO, TIPOS_PIX, boletoValido, normalizarRegras, pixValido, soDigitos, type Anexo, type Beneficiario, type ChavePix, type Produtor, type Regras, type TipoPix } from "./repasses";
 import { docValido, formatarDoc } from "./contratos";
 
 const txt = (v: unknown, max: number) => (typeof v === "string" ? v : v == null ? "" : String(v)).trim().slice(0, max);
@@ -61,7 +61,7 @@ export function validarPedido(b: any, ctx: { regras: Regras; chaves: ChavePix[];
   const tipo = b?.tipo === "terceiro" ? "terceiro" : b?.tipo === "saque" ? "saque" : null;
   if (!tipo) return "Escolha o tipo do pedido.";
   const bruto = b?.valor;
-  const valor = Math.round((typeof bruto === "number" ? bruto : Number(String(bruto ?? "").replace(/\./g, "").replace(",", "."))) * 100) / 100;
+  const valor = lerValor(bruto);
   if (!Number.isFinite(valor) || valor <= 0) return "Informe o valor.";
   if (valor > 1e8) return "Valor alto demais.";
   if (ctx.regras.minimo > 0 && valor < ctx.regras.minimo) return `O valor mínimo por pedido é R$ ${ctx.regras.minimo.toFixed(2).replace(".", ",")}.`;

@@ -3,9 +3,9 @@ import { useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { brl } from "@/lib/format";
 import { docValido } from "@/lib/contratos";
-import { CATEGORIAS_TERCEIRO, TIPOS_PIX, boletoValido, pixValido, type Anexo, type ChavePix, type Regras, type TipoPix } from "@/lib/repasses";
+import { lerValor, CATEGORIAS_TERCEIRO, TIPOS_PIX, boletoValido, pixValido, type Anexo, type ChavePix, type Regras, type TipoPix } from "@/lib/repasses";
 
-const parseValor = (v: string) => Number(v.replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")) || 0;
+const parseValor = (v: string) => lerValor(v);
 
 export default function FormPedido(p: {
   enviarUrl: string;

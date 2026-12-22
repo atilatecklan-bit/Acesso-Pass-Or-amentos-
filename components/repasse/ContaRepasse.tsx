@@ -10,7 +10,7 @@ import type { InfoVendas } from "@/lib/repo-repasses";
 import { brl, dataHoraBR } from "@/lib/format";
 import { docValido } from "@/lib/contratos";
 import { foneWhats } from "@/lib/pdf-cliente";
-import { TIPOS_MOV, TIPOS_PIX, pixValido, type ChavePix, type Movimento, type Pedido, type Produtor, type Regras, type Resumo, type TipoPix } from "@/lib/repasses";
+import { lerValor, TIPOS_MOV, TIPOS_PIX, pixValido, type ChavePix, type Movimento, type Pedido, type Produtor, type Regras, type Resumo, type TipoPix } from "@/lib/repasses";
 import type { Conta, HistRep } from "@/lib/repo-repasses";
 
 async function api(url: string, body?: unknown, method = "POST") {
@@ -31,7 +31,7 @@ function Lancamento({ contaId, resumo }: { contaId: number; resumo: Resumo }) {
     e.preventDefault();
     setErro("");
     try {
-      await api(`/api/repasses/${contaId}/movimentos`, { ...f, valor: Number(f.valor.replace(/\./g, "").replace(",", ".")) });
+      await api(`/api/repasses/${contaId}/movimentos`, { ...f, valor: lerValor(f.valor) });
       window.location.href = `/repasses/${contaId}?aba=extrato`;
     } catch (x: any) {
       setErro(x.message);

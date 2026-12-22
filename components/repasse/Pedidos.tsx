@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { brl, dataBR, dataHoraBR } from "@/lib/format";
-import { SELO_PEDIDO, STATUS_PEDIDO, TIPOS_PIX, type Anexo, type Pedido } from "@/lib/repasses";
+import { lerValor, SELO_PEDIDO, STATUS_PEDIDO, TIPOS_PIX, type Anexo, type Pedido } from "@/lib/repasses";
 
 const destino = (p: Pedido) =>
   p.beneficiario.forma === "boleto" ? `Boleto ${p.beneficiario.boleto}` : `Pix ${TIPOS_PIX[p.beneficiario.pixTipo] ?? ""} ${p.beneficiario.pix}`;
@@ -28,7 +28,7 @@ function Pagar({ p, onFim }: { p: Pedido; onFim: () => void }) {
   }
   async function confirmar() {
     setErro("");
-    const r = await fetch(`/api/repasses/pedidos/${p.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pagar", data, valor: Number(valor.replace(",", ".")), idTransacao: id, comprovante: comp }) });
+    const r = await fetch(`/api/repasses/pedidos/${p.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pagar", data, valor: lerValor(valor), idTransacao: id, comprovante: comp }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return setErro(j.erro || "Erro.");
     onFim();

@@ -3,6 +3,7 @@
  * com o número da versão e o que mudou. É isso que aparece para a equipe.
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
+  { versao: "2.5.4", data: "2026-12-22", itens: ["Repasses: o valor é aceito de qualquer jeito que for digitado (4287,99 · 4.287,99 · 4,287,99 · 4287.99)"] },
   { versao: "2.5.3", data: "2026-12-22", itens: ["Extrato em PDF mais limpo: colunas espaçadas, título curto em cada lançamento e observações do acordo", "Novo tipo de lançamento: taxa da máquina de cartão", "Extrato de repasse em PDF mostra só os lançamentos que valem (correções estornadas ficam de fora) e explica como se chega no valor"] },
   { versao: "2.5.2", data: "2026-12-22", itens: ["Repasses: lançamento estornado deixa de contar nas vendas e na reserva (o estorno anula o original em vez de aparecer como desconto)"] },
   { versao: "2.5.1", data: "2026-12-11", itens: ["Link do produtor explica o valor: pago pelos compradores − taxa de 10% = suas vendas; cobranças em aberto aparecem à parte e não entram no saldo", "Financeiro do evento ganhou o campo “Em aberto, não pago”"] },

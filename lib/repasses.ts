@@ -257,3 +257,14 @@ export function pixValido(tipo: TipoPix, v: string): boolean {
 
 export const soDigitos = (v: string) => v.replace(/\D/g, "");
 export const boletoValido = (v: string) => [44, 47, 48].includes(soDigitos(v).length);
+
+/** Lê valor em reais digitado de qualquer jeito: 4287,99 · 4.287,99 · 4,287,99 · 4287.99 · R$ 4.287 → número. */
+export function lerValor(v: unknown): number {
+  if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  const s = String(v ?? "").replace(/[^\d,.]/g, "");
+  if (!s) return 0;
+  const dec = s.match(/[.,](\d{1,2})$/); // última vírgula/ponto com 1–2 dígitos = centavos
+  const inteiro = (dec ? s.slice(0, -dec[0].length) : s).replace(/[.,]/g, "");
+  const n = Number(`${inteiro || "0"}.${dec ? dec[1] : "0"}`);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
