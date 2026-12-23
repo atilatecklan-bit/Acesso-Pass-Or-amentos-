@@ -6,7 +6,7 @@ export default function Atualizado({ em, horas, equipe }: { em: string | null; h
   if (!equipe) return <div className="rp-atual">Vendas atualizadas em {txt}</div>;
   return (
     <div className={`rp-atual ${velho ? "velho" : ""}`}>
-      {velho ? `⚠ Vendas atualizadas em ${txt} (há mais de ${Math.floor(horas! / 24)} dia${horas! >= 48 ? "s" : ""}). Atualize no Financeiro do evento antes de aprovar ou pagar.` : `Vendas atualizadas em ${txt}`}
+      {velho ? `⚠ Vendas atualizadas em ${txt} (há mais de ${Math.floor(horas! / 24)} dia${horas! >= 48 ? "s" : ""}). A leitura automática do PDV não está respondendo: não aprove nem pague antes de conferir (chave INTEGRACAO_TOKEN na Vercel ou o Financeiro do evento).` : `Vendas atualizadas em ${txt}`}
     </div>
   );
 }
