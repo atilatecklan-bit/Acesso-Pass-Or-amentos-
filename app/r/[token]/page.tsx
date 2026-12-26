@@ -39,7 +39,7 @@ export default async function RepasseProdutor({ params }: { params: Promise<{ to
         </div>
       </header>
 
-      <ResumoRepasse r={resumo} />
+      <ResumoRepasse r={resumo} produtor />
       <Atualizado em={atualizado} horas={idadeHoras(atualizado)} />
       {info && <ComoCalcula i={info} />}
 

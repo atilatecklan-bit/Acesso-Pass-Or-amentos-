@@ -14,19 +14,20 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
         <div className="meta">Emitido em <strong>{dataHoraBR(new Date().toISOString())}</strong></div>
       </header>
       <h1>Extrato de repasses</h1>
+      <p className="para" style={{ fontSize: 12 }}><b>Como ler:</b> “+” é dinheiro que é seu; “−” é o que saiu (taxas e o que já enviamos para você). A coluna Saldo mostra quanto ainda é seu depois de cada linha.</p>
       <p className="para"><strong>{c.titulo}</strong>{c.data_evento ? ` · ${dataBR(c.data_evento)}` : ""}<br />Produtor: {c.produtor.nome}{c.produtor.documento ? ` · ${c.produtor.documento}` : ""}</p>
       <table>
         <tbody>
-          <tr><td>Vendas</td><td className="r">{brl(r.vendas)}</td></tr>
-          {r.creditos - r.vendas > 0.009 && <tr><td>Outros créditos</td><td className="r">+ {brl(r.creditos - r.vendas)}</td></tr>}
-          <tr><td>Descontos (orçamento, taxas, reembolsos, chargebacks)</td><td className="r">− {brl(r.descontos)}</td></tr>
-          <tr><td>Repassado ao produtor e pago a terceiros</td><td className="r">− {brl(r.repassado)}</td></tr>
-          <tr className="sub"><td>Saldo do evento</td><td className="r">{brl(r.saldo)}</td></tr>
-          {r.reservaOrcamento > 0.009 && <tr><td>Reservado: orçamento ainda não descontado</td><td className="r">− {brl(r.reservaOrcamento)}</td></tr>}
-          {r.reservaSeguranca > 0.009 && <tr><td>Reserva de segurança{r.reservaLiberaEm ? ` (libera em ${dataBR(r.reservaLiberaEm)})` : ""}</td><td className="r">− {brl(r.reservaSeguranca)}</td></tr>}
-          {r.reservaLiberada > 0.009 && <tr><td>Reserva de segurança liberada{r.reservaLiberadaEm ? ` em ${dataBR(r.reservaLiberadaEm)}` : ""} (já está no disponível)</td><td className="r">{brl(r.reservaLiberada)}</td></tr>}
-          {r.emAnalise > 0.009 && <tr><td>Pedidos em andamento</td><td className="r">− {brl(r.emAnalise)}</td></tr>}
-          <tr className="total-ct"><td>{r.produtorDeve > 0 ? "Valor a pagar à Acesso Pass" : "Disponível para repasse"}</td><td className="r">{brl(r.produtorDeve > 0 ? r.produtorDeve : r.disponivel)}</td></tr>
+          <tr><td>Tudo o que você vendeu (site + bilheteria)</td><td className="r">{brl(r.vendas)}</td></tr>
+          {r.creditos - r.vendas > 0.009 && <tr><td>Acertos a seu favor</td><td className="r">+ {brl(r.creditos - r.vendas)}</td></tr>}
+          {r.descontos > 0.009 && <tr><td>Taxas da Acesso Pass (impressão de ingressos e serviços)</td><td className="r">− {brl(r.descontos)}</td></tr>}
+          <tr><td>Dinheiro que já enviamos para você</td><td className="r">− {brl(r.repassado)}</td></tr>
+          <tr className="sub"><td>O que ainda é seu</td><td className="r">{brl(r.saldo)}</td></tr>
+          {r.reservaOrcamento > 0.009 && <tr><td>Guardado para os serviços contratados</td><td className="r">− {brl(r.reservaOrcamento)}</td></tr>}
+          {r.reservaSeguranca > 0.009 && <tr><td>Guardado por segurança{r.reservaLiberaEm ? ` até ${dataBR(r.reservaLiberaEm)}` : ""} (caso alguém cancele a compra)</td><td className="r">− {brl(r.reservaSeguranca)}</td></tr>}
+          {r.reservaLiberada > 0.009 && <tr><td>✓ A parte guardada por segurança já foi liberada{r.reservaLiberadaEm ? ` em ${dataBR(r.reservaLiberadaEm)}` : ""}</td><td className="r">{brl(r.reservaLiberada)}</td></tr>}
+          {r.emAnalise > 0.009 && <tr><td>Pedidos que você fez e estão em andamento</td><td className="r">− {brl(r.emAnalise)}</td></tr>}
+          <tr className="total-ct"><td>{r.produtorDeve > 0 ? "Valor a pagar à Acesso Pass" : "Você pode pedir agora"}</td><td className="r">{brl(r.produtorDeve > 0 ? r.produtorDeve : r.disponivel)}</td></tr>
         </tbody>
       </table>
 
