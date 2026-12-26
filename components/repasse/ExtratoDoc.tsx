@@ -1,14 +1,12 @@
 import { brl, dataBR, dataHoraBR } from "@/lib/format";
-import { STATUS_PEDIDO, TIPOS_MOV, extrato, natureza, textoRegras, type Movimento, type Pedido, type Resumo } from "@/lib/repasses";
+import { PARA_PRODUTOR, STATUS_PEDIDO, TIPOS_MOV, extrato, extratoProdutor, natureza, textoRegras, type Movimento, type Pedido, type Resumo } from "@/lib/repasses";
 import type { Conta } from "@/lib/repo-repasses";
 
 /** Prestação de contas em PDF (mesmo documento para a equipe e para o produtor). */
 export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: Conta; r: Resumo; movs: Movimento[]; pedidos: Pedido[]; logo?: string; empresa: { nome: string; rodape: string; site: string } }) {
   // Lançamentos corrigidos (estornados) e os próprios estornos não entram no documento do produtor:
   // eles se anulam e só confundem. O histórico completo continua no painel.
-  const anulados = new Set<number>();
-  for (const m of movs) if (m.estorno_de && movs.some((o) => o.id === m.estorno_de)) { anulados.add(m.id); anulados.add(m.estorno_de); }
-  const linhas = extrato(movs.filter((m) => !anulados.has(m.id)));
+  const linhas = extrato(extratoProdutor(movs));
   return (
     <article className="doc rp-doc">
       <header className="cab">
@@ -26,6 +24,7 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
           <tr className="sub"><td>Saldo do evento</td><td className="r">{brl(r.saldo)}</td></tr>
           {r.reservaOrcamento > 0.009 && <tr><td>Reservado: orçamento ainda não descontado</td><td className="r">− {brl(r.reservaOrcamento)}</td></tr>}
           {r.reservaSeguranca > 0.009 && <tr><td>Reserva de segurança{r.reservaLiberaEm ? ` (libera em ${dataBR(r.reservaLiberaEm)})` : ""}</td><td className="r">− {brl(r.reservaSeguranca)}</td></tr>}
+          {r.reservaLiberada > 0.009 && <tr><td>Reserva de segurança liberada{r.reservaLiberadaEm ? ` em ${dataBR(r.reservaLiberadaEm)}` : ""} (já está no disponível)</td><td className="r">{brl(r.reservaLiberada)}</td></tr>}
           {r.emAnalise > 0.009 && <tr><td>Pedidos em andamento</td><td className="r">− {brl(r.emAnalise)}</td></tr>}
           <tr className="total-ct"><td>{r.produtorDeve > 0 ? "Valor a pagar à Acesso Pass" : "Disponível para repasse"}</td><td className="r">{brl(r.produtorDeve > 0 ? r.produtorDeve : r.disponivel)}</td></tr>
         </tbody>
@@ -42,7 +41,7 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
           {linhas.map((m) => (
             <tr key={m.id}>
               <td className="data">{dataBR(m.data)}</td>
-              <td>{m.descricao ? <><strong>{m.descricao.split(":")[0].length < 60 && m.descricao.includes(":") ? m.descricao.split(":")[0] : TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}</strong><span className="det">{m.descricao.includes(":") && m.descricao.split(":")[0].length < 60 ? m.descricao.slice(m.descricao.indexOf(":") + 1).trim() : m.descricao}</span></> : TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}</td>
+              <td><strong>{PARA_PRODUTOR[m.tipo]?.rotulo ?? TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}</strong>{m.descricao && <span className="det">{m.descricao}</span>}{PARA_PRODUTOR[m.tipo] && <span className="det" style={{ fontStyle: "italic" }}>{PARA_PRODUTOR[m.tipo].explica}</span>}</td>
               <td className="r">{natureza(m) === "credito" ? "+" : "−"} {brl(m.valor)}</td>
               <td className="r">{brl(m.saldo)}</td>
             </tr>

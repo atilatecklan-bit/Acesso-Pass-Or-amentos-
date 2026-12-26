@@ -18,6 +18,22 @@ export const TIPOS_MOV: Record<string, TipoMov> = {
   ajuste_debito: { rotulo: "Ajuste contra o produtor", natureza: "debito", ajuda: "Correção ou débito combinado" },
 };
 
+/** Como o PRODUTOR lê cada linha: nome simples + uma frase explicando, para quem não é da área. */
+export const PARA_PRODUTOR: Record<string, { rotulo: string; explica: string }> = {
+  vendas: { rotulo: "Vendas no site", explica: "Ingressos que o público comprou pela internet. A taxa de serviço foi paga pelo comprador e não sai do seu dinheiro." },
+  vendas_pdv: { rotulo: "Vendas na bilheteria (máquina da Acesso Pass)", explica: "Cartão e Pix passados na nossa maquininha no dia da festa. O valor já vem sem a taxa que o banco cobra da máquina." },
+  pagamento_produtor: { rotulo: "Você pagou à Acesso Pass", explica: "Valor que você nos enviou." },
+  ajuste_credito: { rotulo: "Acerto a seu favor", explica: "Valor que voltou para você depois de uma conferência." },
+  orcamento: { rotulo: "Serviços contratados (orçamento)", explica: "Parte dos serviços combinados com a Acesso Pass, descontada do seu saldo." },
+  taxa: { rotulo: "Taxa da Acesso Pass", explica: "O que foi combinado com a Acesso Pass, como a impressão dos ingressos da bilheteria." },
+  taxa_maquina: { rotulo: "Taxa da máquina de cartão", explica: "O que o banco desconta de cada venda no cartão ou no Pix." },
+  reembolso: { rotulo: "Devolução a comprador", explica: "Dinheiro devolvido a quem cancelou a compra." },
+  chargeback: { rotulo: "Compra contestada no cartão", explica: "O comprador pediu o dinheiro de volta ao banco do cartão, e o banco descontou." },
+  repasse: { rotulo: "Dinheiro enviado para você", explica: "Pagamento que você pediu e a Acesso Pass já mandou (Pix ou em mãos)." },
+  terceiro: { rotulo: "Pago a outra pessoa a seu pedido", explica: "Conta que pagamos por você (banda, fornecedor, equipe)." },
+  ajuste_debito: { rotulo: "Acerto descontado", explica: "Valor descontado depois de uma conferência." },
+};
+
 export interface Movimento {
   id: number;
   data: string; // AAAA-MM-DD
@@ -158,6 +174,9 @@ export interface Resumo {
   reservaOrcamento: number;
   reservaSeguranca: number;
   reservaLiberaEm: string | null;
+  /** reserva que já passou do prazo e voltou para o disponível (só informação) */
+  reservaLiberada: number;
+  reservaLiberadaEm: string | null;
   emAnalise: number; // pedidos pendentes/aprovados ainda não pagos
   disponivel: number;
   produtorDeve: number; // quando o saldo não cobre o que é da Acesso Pass
@@ -188,6 +207,7 @@ export function calcular(movs: Movimento[], pedidos: Pick<Pedido, "status" | "va
     }
     if (natureza(m) === "credito") creditos += v;
     else debitos += v;
+    if (correcaoVendas(m)) { vendas -= v; debitos -= v; creditos -= v; continue; }
     if (m.tipo === "vendas" || m.tipo === "vendas_pdv") vendas += v;
     if (m.tipo === "orcamento") orc += v;
     if (m.tipo === "repasse" || m.tipo === "terceiro") repassado += v;
@@ -211,10 +231,36 @@ export function calcular(movs: Movimento[], pedidos: Pick<Pedido, "status" | "va
     reservaOrcamento: r2(reservaOrcamento),
     reservaSeguranca: r2(reservaSeguranca),
     reservaLiberaEm: reservaAtiva && regras.reservaPct > 0 ? liberaEm : null,
+    reservaLiberada: !reservaAtiva && regras.reservaPct > 0 ? r2((vendas * regras.reservaPct) / 100) : 0,
+    reservaLiberadaEm: !reservaAtiva && regras.reservaPct > 0 ? liberaEm : null,
     emAnalise: r2(emAnalise),
     disponivel: r2(Math.max(0, livre)),
     produtorDeve: r2(saldo < 0 ? -saldo + (encerrado ? reservaOrcamento : 0) : encerrado ? Math.max(0, reservaOrcamento - saldo) : 0),
   };
+}
+
+/** "Vendas online: correção do painel" = a leitura automática baixou o total das vendas (é parte das vendas, não um desconto). */
+export const correcaoVendas = (m: Movimento) => m.tipo === "ajuste_debito" && m.descricao.startsWith("Vendas online: correção do painel");
+
+/**
+ * Extrato para o PRODUTOR: só o que importa para ele entender.
+ * - correções estornadas e os estornos somem (se anulam);
+ * - as vendas do site (várias atualizações automáticas e correções) viram UMA linha com o total;
+ * - o resto (caixas, taxas, repasses, ajustes de verdade) fica como está.
+ */
+export function extratoProdutor(movs: Movimento[]): Movimento[] {
+  const anulados = new Set<number>();
+  for (const m of movs) if (m.estorno_de && movs.some((o) => o.id === m.estorno_de)) { anulados.add(m.id); anulados.add(m.estorno_de); }
+  const vivos = movs.filter((m) => !anulados.has(m.id));
+  const doSite = vivos.filter((m) => m.tipo === "vendas" || correcaoVendas(m));
+  const resto = vivos.filter((m) => !doSite.includes(m));
+  if (!doSite.length) return resto;
+  const total = r2(doSite.reduce((t, m) => t + (correcaoVendas(m) ? -m.valor : m.valor), 0));
+  const ultima = doSite.reduce((d, m) => (m.data > d ? m.data : d), doSite[0].data);
+  const primeira = doSite.reduce((d, m) => (m.data < d ? m.data : d), doSite[0].data);
+  const linha: Movimento = { ...doSite[0], id: -1, tipo: "vendas", valor: total, data: primeira, estorno_de: null, solicitacao_id: null,
+    descricao: `Ingressos vendidos no site, já sem a taxa de serviço paga pelo comprador (total atualizado em ${ultima.split("-").reverse().join("/")})` };
+  return [linha, ...resto];
 }
 
 /** Extrato com saldo acumulado, do mais antigo para o mais novo. */

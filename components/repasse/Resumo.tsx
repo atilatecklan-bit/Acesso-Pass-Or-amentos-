@@ -29,6 +29,7 @@ export default function ResumoRepasse({ r, compacto }: { r: Resumo; compacto?: b
           <div className="sub"><span>Saldo do evento</span><b>{brl(r.saldo)}</b></div>
           {r.reservaOrcamento > 0.009 && <div><span>Reservado: orçamento ainda não descontado</span><b className="neg">− {brl(r.reservaOrcamento)}</b></div>}
           {r.reservaSeguranca > 0.009 && <div><span>Reserva de segurança (reembolsos/chargebacks)</span><b className="neg">− {brl(r.reservaSeguranca)}</b></div>}
+          {r.reservaLiberada > 0.009 && <div><span>✓ Reserva de segurança liberada{r.reservaLiberadaEm ? ` em ${dataBR(r.reservaLiberadaEm)}` : ""} (já somada no disponível)</span><b className="pos">{brl(r.reservaLiberada)}</b></div>}
           {r.emAnalise > 0.009 && <div><span>Pedidos em andamento</span><b className="neg">− {brl(r.emAnalise)}</b></div>}
           <div className="total"><span>Disponível</span><b>{brl(r.disponivel)}</b></div>
         </div>
