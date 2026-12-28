@@ -80,6 +80,14 @@ export interface Beneficiario {
 
 export interface Anexo { nome: string; url: string; tamanho: number }
 
+export interface ParteRepasse { conta: string; valor: number; data: string; idTransacao: string; comprovantes: Anexo[] }
+
+/** Partes do pagamento (pedidos antigos têm um pagamento só). */
+export function partesDoPago(p: NonNullable<Pedido["pago"]>): ParteRepasse[] {
+  if (p.partes?.length) return p.partes;
+  return [{ conta: "", valor: p.valor, data: p.data, idTransacao: p.idTransacao, comprovantes: p.comprovante ? [p.comprovante] : [] }];
+}
+
 export interface Pedido {
   id: number;
   conta_id: number;
@@ -93,7 +101,14 @@ export interface Pedido {
   anexos: Anexo[];
   status: StatusPedido;
   motivo: string;
-  pago: { data: string; valor: number; idTransacao: string; comprovante: Anexo | null } | null;
+  pago: {
+    data: string;
+    valor: number;
+    idTransacao: string;
+    comprovante: Anexo | null;
+    /** quando o repasse saiu de mais de uma conta (cada parte com valor, data, ID e comprovantes) */
+    partes?: ParteRepasse[];
+  } | null;
   alerta: string; // avisos automáticos (titular diferente, acima do disponível…)
   origem: "produtor" | "painel";
   criado_em: string;

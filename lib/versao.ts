@@ -3,6 +3,7 @@
  * com o número da versão e o que mudou. É isso que aparece para a equipe.
  */
 export const NOVIDADES: { versao: string; data: string; itens: string[] }[] = [
+  { versao: "2.6.2", data: "2026-12-28", itens: ["Repasses: um pedido pode ser pago em partes, por contas diferentes (ex.: Sicoob + Asaas), cada parte com valor, data, ID do Pix e vários comprovantes"] },
   { versao: "2.6.1", data: "2026-12-26", itens: ["Extrato do produtor mais simples: vendas do site numa linha só, correções e estornos escondidos, nome fácil e uma explicação em cada linha", "Mostra a reserva de segurança liberada", "Vendas do cartão não somam mais a correção automática do painel (não infla vendas e descontos)"] },
   { versao: "2.6.0", data: "2026-12-22", itens: ["Repasses: as vendas do evento vêm sozinhas do PDV/site (acessopass.com.br) toda vez que a conta é aberta — sem digitar no Financeiro do evento", "Pedidos reembolsados ou cancelados já não contam nas vendas do site; o botão de sincronizar avisa se a leitura falhar e não lança nada"] },
   { versao: "2.5.4", data: "2026-12-22", itens: ["Repasses: o valor é aceito de qualquer jeito que for digitado (4287,99 · 4.287,99 · 4,287,99 · 4287.99)"] },

@@ -2,53 +2,95 @@
 import { useState } from "react";
 import { upload } from "@vercel/blob/client";
 import { brl, dataBR, dataHoraBR } from "@/lib/format";
-import { lerValor, SELO_PEDIDO, STATUS_PEDIDO, TIPOS_PIX, type Anexo, type Pedido } from "@/lib/repasses";
+import { lerValor, partesDoPago, SELO_PEDIDO, STATUS_PEDIDO, TIPOS_PIX, type Anexo, type Pedido } from "@/lib/repasses";
 
 const destino = (p: Pedido) =>
   p.beneficiario.forma === "boleto" ? `Boleto ${p.beneficiario.boleto}` : `Pix ${TIPOS_PIX[p.beneficiario.pixTipo] ?? ""} ${p.beneficiario.pix}`;
 
+const CONTAS = ["Sicoob", "Asaas", "Nubank", "Inter", "Banco do Brasil", "Caixa", "Itaú", "Bradesco", "Santander", "Mercado Pago", "PicPay", "Dinheiro"];
+type ParteForm = { conta: string; valor: string; data: string; idTransacao: string; comprovantes: Anexo[] };
+const hojeSP = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+
 function Pagar({ p, onFim }: { p: Pedido; onFim: () => void }) {
-  const [data, setData] = useState(new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }));
-  const [valor, setValor] = useState(String(p.valor));
-  const [id, setId] = useState("");
-  const [comp, setComp] = useState<Anexo | null>(null);
-  const [prog, setProg] = useState<number | null>(null);
+  const [partes, setPartes] = useState<ParteForm[]>([{ conta: "", valor: String(p.valor).replace(".", ","), data: hojeSP(), idTransacao: "", comprovantes: [] }]);
+  const [subindo, setSubindo] = useState<{ i: number; pct: number } | null>(null);
   const [erro, setErro] = useState("");
-  async function anexar(f?: File) {
-    if (!f) return;
-    setProg(0);
-    try {
-      const b = await upload(`repasses/${p.conta_id}/comprovantes/${f.name.replace(/[^\w.\-]+/g, "_")}`, f, { access: "public", handleUploadUrl: "/api/links/upload", onUploadProgress: (x) => setProg(Math.round(x.percentage)) });
-      setComp({ nome: f.name, url: b.url, tamanho: f.size });
-    } catch {
-      setErro("Falha ao enviar o comprovante.");
-    } finally {
-      setProg(null);
+  const [enviando, setEnviando] = useState(false);
+  const muda = (i: number, n: Partial<ParteForm>) => setPartes(partes.map((x, j) => (j === i ? { ...x, ...n } : x)));
+  const total = Math.round(partes.reduce((t, x) => t + lerValor(x.valor), 0) * 100) / 100;
+  const falta = Math.round((p.valor - total) * 100) / 100;
+
+  async function anexar(i: number, files: FileList | null) {
+    if (!files?.length) return;
+    setErro("");
+    const novos: Anexo[] = [];
+    for (const f of Array.from(files)) {
+      setSubindo({ i, pct: 0 });
+      try {
+        const b = await upload(`repasses/${p.conta_id}/comprovantes/${f.name.replace(/[^\w.\-]+/g, "_")}`, f, {
+          access: "public", handleUploadUrl: "/api/links/upload", onUploadProgress: (x) => setSubindo({ i, pct: Math.round(x.percentage) }),
+        });
+        novos.push({ nome: f.name, url: b.url, tamanho: f.size });
+      } catch {
+        setErro(`Falha ao enviar ${f.name}.`);
+      }
     }
+    setPartes((ps) => ps.map((x, j) => (j === i ? { ...x, comprovantes: [...x.comprovantes, ...novos].slice(0, 6) } : x)));
+    setSubindo(null);
+  }
+  function outraConta() {
+    setPartes([...partes, { conta: "", valor: falta > 0 ? falta.toFixed(2).replace(".", ",") : "", data: hojeSP(), idTransacao: "", comprovantes: [] }]);
   }
   async function confirmar() {
     setErro("");
-    const r = await fetch(`/api/repasses/pedidos/${p.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pagar", data, valor: lerValor(valor), idTransacao: id, comprovante: comp }) });
+    if (partes.some((x) => !(lerValor(x.valor) > 0))) return setErro("Preencha o valor de cada parte.");
+    if (Math.abs(falta) > 0.009 && !confirm(`O total pago (${brl(total)}) é diferente do pedido (${brl(p.valor)}). Confirmar mesmo assim?`)) return;
+    setEnviando(true);
+    const r = await fetch(`/api/repasses/pedidos/${p.id}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ acao: "pagar", partes: partes.map((x) => ({ ...x, valor: lerValor(x.valor) })) }),
+    });
     const j = await r.json().catch(() => ({}));
+    setEnviando(false);
     if (!r.ok) return setErro(j.erro || "Erro.");
     onFim();
   }
   return (
     <div className="rp-pagar">
-      <div className="grade g2">
-        <label className="campo">Data do pagamento<input type="date" value={data} onChange={(e) => setData(e.target.value)} /></label>
-        <label className="campo">Valor pago<input value={valor} onChange={(e) => setValor(e.target.value)} inputMode="decimal" /></label>
-        <label className="campo">ID da transação Pix (E2E) — opcional<input value={id} onChange={(e) => setId(e.target.value)} /></label>
-        <div className="campo">Comprovante
-          <div className="rp-anexos">
-            {comp ? <span className="rp-anexo">📎 {comp.nome} <button className="x" onClick={() => setComp(null)}>×</button></span>
-              : prog !== null ? <span className="mudo">Enviando {prog}%…</span>
-              : <label className="btn pequeno">Anexar<input type="file" hidden accept="application/pdf,image/*" onChange={(e) => anexar(e.target.files?.[0])} /></label>}
+      {partes.map((x, i) => (
+        <div key={i} className="rp-parte">
+          <div className="ct-status">
+            <strong>{partes.length > 1 ? `Pagamento ${i + 1}` : "Pagamento"}</strong>
+            {partes.length > 1 && <button className="x" title="Remover esta parte" onClick={() => setPartes(partes.filter((_, j) => j !== i))}>×</button>}
+          </div>
+          <div className="grade g2">
+            <label className="campo">Saiu de qual conta<input list="contas-repasse" value={x.conta} onChange={(e) => muda(i, { conta: e.target.value })} placeholder="Ex.: Sicoob, Asaas, Nubank" /></label>
+            <label className="campo">Valor desta parte<input value={x.valor} onChange={(e) => muda(i, { valor: e.target.value })} inputMode="decimal" /></label>
+            <label className="campo">Data<input type="date" value={x.data} onChange={(e) => muda(i, { data: e.target.value })} /></label>
+            <label className="campo">ID do Pix (E2E) — opcional<input value={x.idTransacao} onChange={(e) => muda(i, { idTransacao: e.target.value })} /></label>
+          </div>
+          <div className="campo">Comprovantes (pode anexar mais de um)
+            <div className="rp-anexos">
+              {x.comprovantes.map((a, k) => (
+                <span key={k} className="rp-anexo">📎 {a.nome} <button className="x" onClick={() => muda(i, { comprovantes: x.comprovantes.filter((_, j) => j !== k) })}>×</button></span>
+              ))}
+              {subindo?.i === i ? <span className="mudo">Enviando {subindo.pct}%…</span> : x.comprovantes.length < 6 && (
+                <label className="btn pequeno">+ Anexar<input type="file" hidden multiple accept="application/pdf,image/*" onChange={(e) => { anexar(i, e.target.files); e.target.value = ""; }} /></label>
+              )}
+            </div>
           </div>
         </div>
+      ))}
+      <datalist id="contas-repasse">{CONTAS.map((c) => <option key={c} value={c} />)}</datalist>
+      <div className="rp-pagar-total">
+        <span>Total pago: <strong>{brl(total)}</strong> de {brl(p.valor)}</span>
+        {Math.abs(falta) > 0.009 && <span className={falta > 0 ? "neg" : "pos"}>{falta > 0 ? `faltam ${brl(falta)}` : `${brl(-falta)} a mais`}</span>}
       </div>
       {erro && <div className="aviso erro">{erro}</div>}
-      <button className="btn primario" onClick={confirmar} disabled={prog !== null}>Confirmar pagamento</button>
+      <div className="acoes" style={{ marginTop: 8 }}>
+        {partes.length < 10 && <button className="btn pequeno" onClick={outraConta}>+ Pagar parte por outra conta</button>}
+        <button className="btn primario" onClick={confirmar} disabled={subindo !== null || enviando}>{enviando ? "Salvando…" : "Confirmar pagamento"}</button>
+      </div>
     </div>
   );
 }
@@ -85,7 +127,7 @@ export default function Pedidos(p: {
     const fone = (p.whatsProdutor ?? "").replace(/\D/g, "");
     const n = fone.length <= 11 ? "55" + fone : fone;
     const st =
-      ped.status === "pago" ? `foi PAGO em ${dataBR(ped.pago?.data ?? "")}${ped.pago?.idTransacao ? ` (ID ${ped.pago.idTransacao})` : ""}` :
+      ped.status === "pago" && ped.pago ? `foi PAGO: ${partesDoPago(ped.pago).map((x) => `${brl(x.valor)} em ${dataBR(x.data)}${x.idTransacao ? ` (ID ${x.idTransacao})` : ""}`).join(" + ")}` :
       ped.status === "aprovado" ? "foi APROVADO e será pago no prazo combinado" :
       ped.status === "recusado" ? `foi RECUSADO. Motivo: ${ped.motivo}` : "está em análise";
     const t = `Olá! Seu pedido de repasse nº ${ped.numero} de ${brl(ped.pago?.valor ?? ped.valor)} (${ped.tipo === "saque" ? "repasse ao produtor" : `${ped.categoria} – ${ped.beneficiario.nome}`}) ${st}.\n\nO extrato completo e o comprovante estão no seu link de repasses.`;
@@ -129,8 +171,16 @@ export default function Pedidos(p: {
                     <>
                       <dt>Pago</dt>
                       <dd>
-                        {brl(ped.pago.valor)} em {dataBR(ped.pago.data)}{ped.pago.idTransacao ? ` · ID ${ped.pago.idTransacao}` : ""}
-                        {ped.pago.comprovante && <> · <a href={ped.pago.comprovante.url} target="_blank" rel="noreferrer">comprovante</a></>}
+                        {partesDoPago(ped.pago).map((x, k, arr) => (
+                          <div key={k} className="rp-parte-pago">
+                            <strong>{brl(x.valor)}</strong> em {dataBR(x.data)}{x.conta ? ` · conta ${x.conta}` : ""}{x.idTransacao ? ` · ID ${x.idTransacao}` : ""}
+                            {arr.length > 1 && <span className="mudo"> (parte {k + 1} de {arr.length})</span>}
+                            {x.comprovantes.length > 0 && (
+                              <div>{x.comprovantes.map((a, j) => <a key={j} href={a.url} target="_blank" rel="noreferrer" className="rp-anexo">📎 {x.comprovantes.length > 1 ? `comprovante ${j + 1}` : "comprovante"}</a>)}</div>
+                            )}
+                          </div>
+                        ))}
+                        {partesDoPago(ped.pago).length > 1 && <div><strong>Total: {brl(ped.pago.valor)}</strong></div>}
                       </dd>
                     </>
                   )}

@@ -1,5 +1,5 @@
 import { brl, dataBR, dataHoraBR } from "@/lib/format";
-import { PARA_PRODUTOR, STATUS_PEDIDO, TIPOS_MOV, extrato, extratoProdutor, natureza, textoRegras, type Movimento, type Pedido, type Resumo } from "@/lib/repasses";
+import { PARA_PRODUTOR, STATUS_PEDIDO, TIPOS_MOV, extrato, extratoProdutor, natureza, textoRegras, type Movimento, type Pedido, type Resumo , partesDoPago } from "@/lib/repasses";
 import type { Conta } from "@/lib/repo-repasses";
 
 /** Prestação de contas em PDF (mesmo documento para a equipe e para o produtor). */
@@ -62,7 +62,7 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
                   <td>{dataHoraBR(p.criado_em)}</td>
                   <td>{p.tipo === "saque" ? "Repasse ao produtor" : p.categoria}<span className="det">{p.beneficiario.nome} · {p.beneficiario.documento}</span></td>
                   <td className="r">{brl(p.pago?.valor ?? p.valor)}</td>
-                  <td>{STATUS_PEDIDO[p.status]}{p.pago ? <span className="det">em {dataBR(p.pago.data)}{p.pago.idTransacao ? ` · ID ${p.pago.idTransacao}` : ""}</span> : p.motivo ? <span className="det">{p.motivo}</span> : null}</td>
+                  <td>{STATUS_PEDIDO[p.status]}{p.pago ? <span className="det">{partesDoPago(p.pago).map((x) => `${brl(x.valor)} em ${dataBR(x.data)}${x.conta ? ` (${x.conta})` : ""}${x.idTransacao ? ` · ID ${x.idTransacao}` : ""}`).join(" + ")}</span> : p.motivo ? <span className="det">{p.motivo}</span> : null}</td>
                 </tr>
               ))}
             </tbody>
