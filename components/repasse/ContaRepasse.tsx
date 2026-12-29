@@ -23,7 +23,7 @@ async function api(url: string, body?: unknown, method = "POST") {
 const hoje = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 
 function Lancamento({ contaId, resumo }: { contaId: number; resumo: Resumo }) {
-  const [f, setF] = useState({ data: hoje(), tipo: "vendas", descricao: "", valor: "" });
+  const [f, setF] = useState({ data: hoje(), tipo: "vendas", descricao: "", valor: "", liberar: false });
   const [erro, setErro] = useState("");
   const tipos = Object.entries(TIPOS_MOV).filter(([k]) => k !== "terceiro");
   const sugestaoOrc = Math.max(0, Math.min(resumo.reservaOrcamento, resumo.saldo));
@@ -52,6 +52,12 @@ function Lancamento({ contaId, resumo }: { contaId: number; resumo: Resumo }) {
         <label className="campo">Descrição<input value={f.descricao} onChange={(e) => setF({ ...f, descricao: e.target.value })} placeholder="Ex.: 1ª parcela do orçamento" /></label>
       </div>
       <p className="ajuda">{TIPOS_MOV[f.tipo]?.ajuda}</p>
+      {TIPOS_MOV[f.tipo]?.natureza === "credito" && (
+        <label className="check-inline" style={{ marginTop: 6 }}>
+          <input type="checkbox" checked={f.liberar} onChange={(e) => setF({ ...f, liberar: e.target.checked })} />
+          Já conferi — liberar agora para o produtor (senão fica aguardando conferência)
+        </label>
+      )}
       <div className="acoes" style={{ marginTop: 8 }}>
         <button className="btn primario">Lançar</button>
         {resumo.reservaOrcamento > 0 && sugestaoOrc > 0 && (
@@ -212,6 +218,24 @@ export default function ContaRepasse(p: { conta: Conta; resumo: Resumo; moviment
       setMsg({ t: "erro", m: x.message });
     }
   }
+  async function liberar(m: Movimento) {
+    if (!confirm(`Conferiu? Liberar ${brl(m.valor)} (${TIPOS_MOV[m.tipo]?.rotulo}) para o produtor poder pedir?`)) return;
+    try {
+      await api(`/api/repasses/movimentos/${m.id}/liberar`);
+      window.location.href = `/repasses/${c.id}?aba=${aba}`;
+    } catch (x: any) {
+      setMsg({ t: "erro", m: x.message });
+    }
+  }
+  async function liberarTudo() {
+    if (!confirm(`Conferiu todos? Liberar ${brl(p.resumo.aLiberar)} para o produtor poder pedir?`)) return;
+    try {
+      await api(`/api/repasses/${c.id}/liberar`);
+      window.location.href = `/repasses/${c.id}?aba=${aba}`;
+    } catch (x: any) {
+      setMsg({ t: "erro", m: x.message });
+    }
+  }
   async function estornar(m: Movimento) {
     const motivo = prompt(`Estornar “${TIPOS_MOV[m.tipo]?.rotulo}” de ${brl(m.valor)}? Será lançado um valor contrário (nada é apagado).\n\nMotivo:`);
     if (motivo === null) return;
@@ -227,6 +251,18 @@ export default function ContaRepasse(p: { conta: Conta; resumo: Resumo; moviment
     <>
       <div className="abas">{abas.map(([k, l]) => <button key={k} className={aba === k ? "ativo" : ""} onClick={() => setAba(k)}>{l}</button>)}</div>
       {msg && <div className={`aviso ${msg.t}`}>{msg.m}</div>}
+      {p.resumo.aLiberar > 0.009 && (
+        <div className="rp-liberar">
+          <div>
+            <strong>⏳ {brl(p.resumo.aLiberar)} aguardando conferência do financeiro</strong>
+            <span>Vendas novas ainda não estão disponíveis para o produtor. Confira (taxa do cartão, se o dinheiro caiu) e libere.</span>
+          </div>
+          <div className="acoes">
+            {aba !== "extrato" && <button className="btn pequeno" onClick={() => setAba("extrato")}>Conferir um por um</button>}
+            <button className="btn primario pequeno" onClick={liberarTudo}>Liberar tudo</button>
+          </div>
+        </div>
+      )}
 
       {aba === "pedidos" && (
         <div className="rp-grid">
@@ -272,7 +308,7 @@ export default function ContaRepasse(p: { conta: Conta; resumo: Resumo; moviment
           </section>
           <section className="cartao">
             <div className="ct-status"><h2 className="ct-sec" style={{ margin: 0 }}>Extrato</h2><a className="btn pequeno" href={`/imprimir/repasse/${c.id}`}>PDF</a></div>
-            <Extrato movs={p.movimentos} onEstornar={estornar} />
+            <Extrato movs={p.movimentos} onEstornar={estornar} onLiberar={liberar} />
             <p className="ajuda" style={{ marginTop: 8 }}>Nada é apagado: lançamento errado se corrige com “Estornar”, que lança o valor contrário. Repasses entram sozinhos quando um pedido é marcado como pago.</p>
           </section>
         </>

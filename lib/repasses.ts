@@ -44,6 +44,15 @@ export interface Movimento {
   estorno_de: number | null;
   autor?: string | null;
   criado_em: string;
+  /** crédito conferido e liberado pelo financeiro (débitos já nascem liberados) */
+  liberado?: boolean;
+  liberado_por_nome?: string | null;
+}
+
+/** Créditos que ainda esperam a conferência do financeiro (sem contar os que foram estornados). */
+export function aguardandoLiberacao(movs: Movimento[]): Movimento[] {
+  const estornados = new Set(movs.filter((m) => m.estorno_de).map((m) => m.estorno_de));
+  return movs.filter((m) => m.liberado === false && natureza(m) === "credito" && !m.estorno_de && !estornados.has(m.id));
 }
 
 export const natureza = (m: { tipo: string }): Natureza => TIPOS_MOV[m.tipo]?.natureza ?? "debito";
@@ -193,6 +202,7 @@ export interface Resumo {
   reservaLiberada: number;
   reservaLiberadaEm: string | null;
   emAnalise: number; // pedidos pendentes/aprovados ainda não pagos
+  aLiberar: number; // créditos esperando a conferência do financeiro
   disponivel: number;
   produtorDeve: number; // quando o saldo não cobre o que é da Acesso Pass
 }
@@ -233,7 +243,8 @@ export function calcular(movs: Movimento[], pedidos: Pick<Pedido, "status" | "va
   const reservaAtiva = !liberaEm || hoje < liberaEm;
   const reservaSeguranca = reservaAtiva ? (vendas * regras.reservaPct) / 100 : 0;
   const emAnalise = pedidos.filter((p) => p.status === "pendente" || p.status === "aprovado").reduce((t, p) => t + Number(p.valor), 0);
-  const livre = saldo - reservaOrcamento - reservaSeguranca - emAnalise;
+  const aLiberar = aguardandoLiberacao(movs).reduce((t, m) => t + Number(m.valor), 0);
+  const livre = saldo - reservaOrcamento - reservaSeguranca - emAnalise - aLiberar;
   const encerrado = !!dataEvento && hoje >= (liberaEm ?? dataEvento);
   return {
     vendas: r2(vendas),
@@ -249,6 +260,7 @@ export function calcular(movs: Movimento[], pedidos: Pick<Pedido, "status" | "va
     reservaLiberada: !reservaAtiva && regras.reservaPct > 0 ? r2((vendas * regras.reservaPct) / 100) : 0,
     reservaLiberadaEm: !reservaAtiva && regras.reservaPct > 0 ? liberaEm : null,
     emAnalise: r2(emAnalise),
+    aLiberar: r2(aLiberar),
     disponivel: r2(Math.max(0, livre)),
     produtorDeve: r2(saldo < 0 ? -saldo + (encerrado ? reservaOrcamento : 0) : encerrado ? Math.max(0, reservaOrcamento - saldo) : 0),
   };
@@ -274,6 +286,7 @@ export function extratoProdutor(movs: Movimento[]): Movimento[] {
   const ultima = doSite.reduce((d, m) => (m.data > d ? m.data : d), doSite[0].data);
   const primeira = doSite.reduce((d, m) => (m.data < d ? m.data : d), doSite[0].data);
   const linha: Movimento = { ...doSite[0], id: -1, tipo: "vendas", valor: total, data: primeira, estorno_de: null, solicitacao_id: null,
+    liberado: doSite.every((m) => m.liberado !== false),
     descricao: `Ingressos vendidos no site, já sem a taxa de serviço paga pelo comprador (total atualizado em ${ultima.split("-").reverse().join("/")})` };
   return [linha, ...resto];
 }

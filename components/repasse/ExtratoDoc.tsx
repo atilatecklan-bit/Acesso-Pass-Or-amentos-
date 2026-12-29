@@ -27,6 +27,7 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
           {r.reservaSeguranca > 0.009 && <tr><td>Guardado por segurança{r.reservaLiberaEm ? ` até ${dataBR(r.reservaLiberaEm)}` : ""} (caso alguém cancele a compra)</td><td className="r">− {brl(r.reservaSeguranca)}</td></tr>}
           {r.reservaLiberada > 0.009 && <tr><td>✓ A parte guardada por segurança já foi liberada{r.reservaLiberadaEm ? ` em ${dataBR(r.reservaLiberadaEm)}` : ""}</td><td className="r">{brl(r.reservaLiberada)}</td></tr>}
           {r.emAnalise > 0.009 && <tr><td>Pedidos que você fez e estão em andamento</td><td className="r">− {brl(r.emAnalise)}</td></tr>}
+          {r.aLiberar > 0.009 && <tr><td>Vendas que a Acesso Pass ainda está conferindo (ficam disponíveis depois de conferidas)</td><td className="r">− {brl(r.aLiberar)}</td></tr>}
           <tr className="total-ct"><td>{r.produtorDeve > 0 ? "Valor a pagar à Acesso Pass" : "Você pode pedir agora"}</td><td className="r">{brl(r.produtorDeve > 0 ? r.produtorDeve : r.disponivel)}</td></tr>
         </tbody>
       </table>
@@ -42,7 +43,7 @@ export default function ExtratoDoc({ c, r, movs, pedidos, logo, empresa }: { c: 
           {linhas.map((m) => (
             <tr key={m.id}>
               <td className="data">{dataBR(m.data)}</td>
-              <td><strong>{PARA_PRODUTOR[m.tipo]?.rotulo ?? TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}</strong>{m.descricao && <span className="det">{m.descricao}</span>}{PARA_PRODUTOR[m.tipo] && <span className="det" style={{ fontStyle: "italic" }}>{PARA_PRODUTOR[m.tipo].explica}</span>}</td>
+              <td><strong>{PARA_PRODUTOR[m.tipo]?.rotulo ?? TIPOS_MOV[m.tipo]?.rotulo ?? m.tipo}</strong>{m.liberado === false && natureza(m) === "credito" ? <span className="det">⏳ em conferência pela Acesso Pass</span> : null}{m.descricao && <span className="det">{m.descricao}</span>}{PARA_PRODUTOR[m.tipo] && <span className="det" style={{ fontStyle: "italic" }}>{PARA_PRODUTOR[m.tipo].explica}</span>}</td>
               <td className="r">{natureza(m) === "credito" ? "+" : "−"} {brl(m.valor)}</td>
               <td className="r">{brl(m.saldo)}</td>
             </tr>

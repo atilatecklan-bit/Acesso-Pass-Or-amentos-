@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { q, q1, json } from "./db";
 import { segredo } from "./auth";
-import { calcular, normalizarRegras, PRODUTOR_VAZIO, type ChavePix, type Movimento, type Pedido, type Produtor, type Regras, type Resumo } from "./repasses";
+import { TIPOS_MOV, calcular, normalizarRegras, PRODUTOR_VAZIO, type ChavePix, type Movimento, type Pedido, type Produtor, type Regras, type Resumo } from "./repasses";
 
 export interface Conta {
   id: number;
@@ -52,7 +52,8 @@ export async function pinHash(id: number) {
 
 export async function listarMovimentos(conta: number): Promise<Movimento[]> {
   return q<Movimento>(
-    `SELECT m.id, m.data, m.tipo, m.descricao, m.valor::float AS valor, m.solicitacao_id, m.estorno_de, u.nome AS autor, m.criado_em
+    `SELECT m.id, m.data, m.tipo, m.descricao, m.valor::float AS valor, m.solicitacao_id, m.estorno_de, u.nome AS autor, m.criado_em,
+       m.liberado, (SELECT nome FROM usuarios WHERE id = m.liberado_por) AS liberado_por_nome
      FROM repasse_movimentos m LEFT JOIN usuarios u ON u.id = m.criado_por WHERE m.conta_id = $1 ORDER BY m.data, m.id`,
     [conta],
   );
@@ -148,10 +149,15 @@ export async function registrarRep(conta: number, acao: string, detalhe = "", o:
   ]);
 }
 
-export async function lancar(conta: number, m: { data: string; tipo: string; descricao: string; valor: number; solicitacao?: number | null; estorno_de?: number | null }, uid: number | null) {
+/** Lança no extrato. Crédito novo (venda, acerto a favor) nasce "aguardando conferência" do financeiro, salvo `liberado: true`.
+ *  Débitos e estornos já nascem liberados (só reduzem o saldo). */
+export async function lancar(conta: number, m: { data: string; tipo: string; descricao: string; valor: number; solicitacao?: number | null; estorno_de?: number | null; liberado?: boolean }, uid: number | null) {
+  const credito = TIPOS_MOV[m.tipo]?.natureza === "credito";
+  const liberado = !credito || !!m.estorno_de || m.liberado === true;
   return q1<{ id: number }>(
-    `INSERT INTO repasse_movimentos (conta_id, data, tipo, descricao, valor, solicitacao_id, estorno_de, criado_por) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [conta, m.data, m.tipo, m.descricao.slice(0, 300), Math.round(m.valor * 100) / 100, m.solicitacao ?? null, m.estorno_de ?? null, uid],
+    `INSERT INTO repasse_movimentos (conta_id, data, tipo, descricao, valor, solicitacao_id, estorno_de, criado_por, liberado, liberado_em, liberado_por)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9, CASE WHEN $9 AND $10 THEN NOW() END, CASE WHEN $9 AND $10 THEN $8::int END) RETURNING id`,
+    [conta, m.data, m.tipo, m.descricao.slice(0, 300), Math.round(m.valor * 100) / 100, m.solicitacao ?? null, m.estorno_de ?? null, uid, liberado, credito],
   );
 }
 

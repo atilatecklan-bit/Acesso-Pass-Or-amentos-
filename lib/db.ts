@@ -197,6 +197,9 @@ const SCHEMA = [
     usuario_id INTEGER,
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+  `ALTER TABLE repasse_movimentos ADD COLUMN IF NOT EXISTS liberado BOOLEAN NOT NULL DEFAULT TRUE`,
+  `ALTER TABLE repasse_movimentos ADD COLUMN IF NOT EXISTS liberado_em TIMESTAMPTZ`,
+  `ALTER TABLE repasse_movimentos ADD COLUMN IF NOT EXISTS liberado_por INTEGER`,
   `CREATE TABLE IF NOT EXISTS lancamentos (
     id SERIAL PRIMARY KEY,
     evento_id INTEGER REFERENCES eventos(id) ON DELETE CASCADE,

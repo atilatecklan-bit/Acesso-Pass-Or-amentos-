@@ -61,7 +61,11 @@ export default async function Repasses() {
                   <td className="num">{brl(c.resumo.vendas)}</td>
                   <td className={`num ${c.resumo.saldo < 0 ? "neg" : ""}`}>{brl(c.resumo.saldo)}</td>
                   <td className="num">{c.resumo.produtorDeve > 0 ? <span className="neg">deve {brl(c.resumo.produtorDeve)}</span> : brl(c.resumo.disponivel)}</td>
-                  <td>{c.pendentes > 0 ? <span className="selo enviada">{c.pendentes} em análise</span> : <span className="mudo">—</span>}</td>
+                  <td>
+                    {c.pendentes > 0 && <span className="selo enviada">{c.pendentes} em análise</span>}
+                    {c.resumo.aLiberar > 0.009 && <span className="rp-conferir" style={{ display: "block" }}>⏳ {brl(c.resumo.aLiberar)} a liberar</span>}
+                    {!c.pendentes && !(c.resumo.aLiberar > 0.009) && <span className="mudo">—</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>

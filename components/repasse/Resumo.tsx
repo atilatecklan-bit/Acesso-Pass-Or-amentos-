@@ -16,6 +16,7 @@ export default function ResumoRepasse({ r, compacto, produtor }: { r: Resumo; co
           <>
             <span>Disponível para pedir agora</span>
             <strong>{brl(r.disponivel)}</strong>
+            {r.aLiberar > 0.009 && <small>+ {brl(r.aLiberar)} em conferência pela Acesso Pass</small>}
             {r.reservaLiberaEm && r.reservaSeguranca > 0.009 && <small>+ {brl(r.reservaSeguranca)} da reserva liberados em {dataBR(r.reservaLiberaEm)}</small>}
           </>
         )}
@@ -31,6 +32,7 @@ export default function ResumoRepasse({ r, compacto, produtor }: { r: Resumo; co
           {r.reservaSeguranca > 0.009 && <div><span>Guardado por segurança até {r.reservaLiberaEm ? dataBR(r.reservaLiberaEm) : "o fim do prazo"} (caso alguém cancele a compra)</span><b className="neg">− {brl(r.reservaSeguranca)}</b></div>}
           {r.reservaLiberada > 0.009 && <div><span>✓ A parte guardada por segurança já foi liberada{r.reservaLiberadaEm ? ` em ${dataBR(r.reservaLiberadaEm)}` : ""}</span><b className="pos">{brl(r.reservaLiberada)}</b></div>}
           {r.emAnalise > 0.009 && <div><span>Pedidos que você fez e estão em andamento</span><b className="neg">− {brl(r.emAnalise)}</b></div>}
+          {r.aLiberar > 0.009 && <div><span>Vendas que a Acesso Pass ainda está conferindo (ficam disponíveis assim que forem conferidas)</span><b className="neg">− {brl(r.aLiberar)}</b></div>}
           <div className="total"><span>Você pode pedir agora</span><b>{brl(r.disponivel)}</b></div>
         </div>
       )}
@@ -45,6 +47,7 @@ export default function ResumoRepasse({ r, compacto, produtor }: { r: Resumo; co
           {r.reservaSeguranca > 0.009 && <div><span>Reserva de segurança (reembolsos/chargebacks)</span><b className="neg">− {brl(r.reservaSeguranca)}</b></div>}
           {r.reservaLiberada > 0.009 && <div><span>✓ Reserva de segurança liberada{r.reservaLiberadaEm ? ` em ${dataBR(r.reservaLiberadaEm)}` : ""} (já somada no disponível)</span><b className="pos">{brl(r.reservaLiberada)}</b></div>}
           {r.emAnalise > 0.009 && <div><span>Pedidos em andamento</span><b className="neg">− {brl(r.emAnalise)}</b></div>}
+          {r.aLiberar > 0.009 && <div><span>⏳ Aguardando conferência do financeiro</span><b className="neg">− {brl(r.aLiberar)}</b></div>}
           <div className="total"><span>Disponível</span><b>{brl(r.disponivel)}</b></div>
         </div>
       )}

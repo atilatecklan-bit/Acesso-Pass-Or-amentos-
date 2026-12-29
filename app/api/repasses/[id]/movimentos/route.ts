@@ -18,7 +18,7 @@ export async function POST(req: Request, c: { params: Promise<{ id: string }> })
   const data = String(b?.data ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return erro("Informe a data.");
   const descricao = String(b?.descricao ?? "").trim().slice(0, 300);
-  const m = await lancar(id, { data, tipo, descricao, valor }, u.id);
+  const m = await lancar(id, { data, tipo, descricao, valor, liberado: b?.liberar === true }, u.id);
   await registrarRep(id, "Lançamento no extrato", `${TIPOS_MOV[tipo].rotulo}: ${TIPOS_MOV[tipo].natureza === "credito" ? "+" : "−"} ${brl(valor)}${descricao ? ` · ${descricao}` : ""}`, { uid: u.id });
   return ok({ id: m!.id });
 }
